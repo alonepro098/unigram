@@ -3,8 +3,15 @@ import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = BASE_DIR / "unigram.db"
-UPLOADS_DIR = BASE_DIR / "uploads"
+
+# On Vercel serverless functions, only /tmp is writable
+if os.environ.get("VERCEL"):
+    DB_PATH = Path("/tmp/unigram.db")
+    UPLOADS_DIR = Path("/tmp/uploads")
+else:
+    DB_PATH = BASE_DIR / "unigram.db"
+    UPLOADS_DIR = BASE_DIR / "uploads"
+
 UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
 (UPLOADS_DIR / "avatars").mkdir(exist_ok=True)
 (UPLOADS_DIR / "posts").mkdir(exist_ok=True)
@@ -14,6 +21,15 @@ UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
 (UPLOADS_DIR / "messages").mkdir(exist_ok=True)
 
 def get_db_connection():
+    if not DB_PATH.exists():
+        # Copy existing seed database or initialize
+        src_db = BASE_DIR / "unigram.db"
+        if src_db.exists():
+            import shutil
+            shutil.copyfile(src_db, DB_PATH)
+        else:
+            init_db()
+
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
