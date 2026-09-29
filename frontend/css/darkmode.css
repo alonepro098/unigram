@@ -1,0 +1,78 @@
+/* Deep Obsidian Dark Mode */
+[data-theme="dark"] {
+    --bg-main: #0B0F19;
+    --bg-card: #111827;
+    --bg-card-subtle: #1F2937;
+    --bg-input: #172033;
+    --border-color: #2D3748;
+    --border-focus: #6366F1;
+    
+    --text-main: #F9FAFB;
+    --text-muted: #9CA3AF;
+    --text-subtle: #6B7280;
+    
+    --primary: #6366F1;
+    --primary-hover: #4F46E5;
+    --primary-light: rgba(99, 102, 241, 0.18);
+    --primary-glow: rgba(99, 102, 241, 0.35);
+
+    --accent: #3B82F6;
+    --accent-glow: rgba(59, 130, 246, 0.3);
+
+    --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.6), 0 4px 6px -4px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="dark"] .card {
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+
+[data-theme="dark"] .sidebar {
+    background: #0D1322;
+    border-right-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="dark"] .modal-card {
+    background: #111827;
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+[data-theme="dark"] .nav-item.active {
+    background: rgba(99, 102, 241, 0.2);
+    color: #818CF8;
+}
+
+[data-theme="dark"] .nav-item:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+[data-theme="dark"] .quick-post-input {
+    background: #162032;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="dark"] .data-table th {
+    background: #172033;
+    border-color: #2D3748;
+}
+
+[data-theme="dark"] .data-table td {
+    border-color: #232D3F;
+}
+
+[data-theme="dark"] .data-table tr:hover {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+[data-theme="dark"] .toast {
+    background: #162032;
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .mobile-topbar,
+[data-theme="dark"] .mobile-bottombar {
+    background: #0D1322;
+    border-color: rgba(255, 255, 255, 0.08);
+}
