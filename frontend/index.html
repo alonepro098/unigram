@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="/css/feed.css">
     <link rel="stylesheet" href="/css/chat.css">
     <link rel="stylesheet" href="/css/admin.css">
+    <link rel="stylesheet" href="/css/auth.css">
     <link rel="stylesheet" href="/css/darkmode.css">
 </head>
 <body>
@@ -743,149 +744,360 @@
 
     <!-- ==================== MODALS CONTAINER ==================== -->
     
-    <!-- 1. AUTH / LOGIN / REGISTRATION MODAL -->
-    <div class="modal-overlay" id="authModal" style="display:none;">
-        <div class="modal-card auth-modal-card card">
-            <div class="auth-header">
-                <div class="logo-icon">
-                    <i class="fa-solid fa-graduation-cap"></i>
-                </div>
-                <h2>UniGram</h2>
-                <p class="auth-sub">Your Campus. Your Community.</p>
-            </div>
+    <!-- 1. REALISTIC SPLIT-HERO AUTH / LOGIN / REGISTRATION MODAL -->
+    <div class="auth-fullscreen-overlay" id="authModal" style="display:none;">
+        <!-- Animated Background Glow Mesh -->
+        <div class="auth-mesh-bg">
+            <div class="mesh-orb orb-1"></div>
+            <div class="mesh-orb orb-2"></div>
+            <div class="mesh-orb orb-3"></div>
+        </div>
 
-            <!-- Demo Fast Switch Pills -->
-            <div class="demo-login-banner">
-                <span>⚡ Instant Demo Login:</span>
-                <div class="demo-pills">
-                    <button type="button" onclick="quickLoginDemo('alex_chen', 'Student@123')">Student (Alex)</button>
-                    <button type="button" onclick="quickLoginDemo('campus_mod', 'Mod@123')">Moderator</button>
-                    <button type="button" onclick="quickLoginDemo('campus_admin', 'Admin@123')">Admin</button>
-                </div>
-            </div>
-
-            <!-- Auth Tabs (Login / Register) -->
-            <div class="auth-tabs">
-                <button class="auth-tab active" id="tabLoginBtn" onclick="switchAuthTab('login')">Sign In</button>
-                <button class="auth-tab" id="tabRegisterBtn" onclick="switchAuthTab('register')">Register with University Email</button>
-            </div>
-
-            <!-- LOGIN FORM -->
-            <form id="loginForm" onsubmit="handleLoginSubmit(event)">
-                <div class="form-group">
-                    <label>University Email or Username</label>
-                    <div class="input-icon-wrap">
-                        <i class="fa-solid fa-user"></i>
-                        <input type="text" id="loginInput" placeholder="alex.chen@student.university.edu" required>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>Password</label>
-                    <div class="input-icon-wrap">
-                        <i class="fa-solid fa-lock"></i>
-                        <input type="password" id="loginPassword" placeholder="••••••••" required>
-                    </div>
-                </div>
-                <div class="auth-links-row">
-                    <a href="#" onclick="openForgotPasswordFlow()">Forgot Password?</a>
-                </div>
-                <button type="submit" class="btn btn-primary btn-block btn-lg" id="loginSubmitBtn">
-                    Sign In to UniGram
-                </button>
-            </form>
-
-            <!-- REGISTRATION MULTI-STEP FLOW -->
-            <form id="registerForm" style="display:none;" onsubmit="handleRegisterSubmit(event)">
-                <!-- Step 1: University Email Domain Verification -->
-                <div id="regStep1">
-                    <div class="verification-notice-banner">
-                        <i class="fa-solid fa-shield-halved"></i>
-                        <span>UniGram is university-exclusive. Only students/staff with an authorized university email domain can join.</span>
-                    </div>
-                    <div class="form-group">
-                        <label>University Email Address</label>
-                        <div class="input-icon-wrap">
-                            <i class="fa-solid fa-envelope"></i>
-                            <input type="email" id="regEmail" placeholder="yourname@student.university.edu" required onblur="checkDomainLive()">
+        <div class="auth-master-card">
+            <!-- LEFT HERO PANEL (Campus Identity & Showcase) -->
+            <div class="auth-hero-panel">
+                <div>
+                    <div class="auth-hero-brand">
+                        <div class="auth-crest-icon">
+                            <i class="fa-solid fa-graduation-cap"></i>
                         </div>
-                        <small class="domain-status-msg" id="domainStatusMsg"></small>
+                        <div class="auth-brand-titles">
+                            <h1>UniGram</h1>
+                            <span class="auth-brand-tagline">Your Campus. Your Community.</span>
+                        </div>
                     </div>
-                    <button type="button" class="btn btn-primary btn-block" id="btnRequestOtp" onclick="requestVerificationOtp()">
-                        Verify Email & Send Code
+
+                    <div class="auth-hero-showcase">
+                        <span class="hero-highlight-badge">
+                            <i class="fa-solid fa-shield-check"></i> University Verified Members Only
+                        </span>
+
+                        <div class="hero-feature-card">
+                            <div class="feature-icon-box icon-indigo">
+                                <i class="fa-solid fa-comments"></i>
+                            </div>
+                            <div class="feature-texts">
+                                <h4>Direct & Group Chats</h4>
+                                <p>End-to-end encrypted messaging for project teams and campus peers.</p>
+                            </div>
+                        </div>
+
+                        <div class="hero-feature-card">
+                            <div class="feature-icon-box icon-emerald">
+                                <i class="fa-solid fa-camera-retro"></i>
+                            </div>
+                            <div class="feature-texts">
+                                <h4>24-Hour Campus Stories</h4>
+                                <p>Share lab breakthroughs, quad moments, and department stories.</p>
+                            </div>
+                        </div>
+
+                        <div class="hero-feature-card">
+                            <div class="feature-icon-box icon-amber">
+                                <i class="fa-solid fa-calendar-star"></i>
+                            </div>
+                            <div class="feature-texts">
+                                <h4>Campus Events & Clubs</h4>
+                                <p>RSVP to hackathons, cultural nights, and student societies.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="auth-live-stat">
+                    <span class="pulsing-dot"></span>
+                    <span><strong>400+ Students & Faculty</strong> active across campus right now</span>
+                </div>
+            </div>
+
+            <!-- RIGHT FORM PANEL (Sign In / Register / Reset) -->
+            <div class="auth-form-panel">
+                <!-- Mode Switcher Tabs -->
+                <div class="auth-mode-switcher" id="authModeSwitcher">
+                    <button type="button" class="auth-mode-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">
+                        <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In
+                    </button>
+                    <button type="button" class="auth-mode-btn" id="tabRegisterBtn" onclick="switchAuthTab('register')">
+                        <i class="fa-solid fa-user-plus"></i> Join Campus
                     </button>
                 </div>
 
-                <!-- Step 2: Verification Code & Profile Details -->
-                <div id="regStep2" style="display:none;">
-                    <div class="otp-preview-banner" id="otpPreviewBanner">
-                        <i class="fa-solid fa-key"></i>
-                        <span>Verification Code sent: <strong id="previewOtpCode">------</strong></span>
+                <!-- Fast 1-Click Demo Login Chips -->
+                <div class="auth-demo-bar" id="authDemoBar">
+                    <div class="demo-bar-title">
+                        <span><i class="fa-solid fa-bolt text-warning"></i> Instant 1-Click Demo Access:</span>
+                        <small class="text-muted">No typing required</small>
                     </div>
-
-                    <div class="form-group">
-                        <label>6-Digit Verification Code</label>
-                        <input type="text" id="regOtp" placeholder="123456" maxlength="6" required>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Full Name</label>
-                            <input type="text" id="regFullName" placeholder="e.g. Maya Lin" required>
+                    <div class="demo-chips-grid">
+                        <div class="demo-chip" onclick="quickLoginDemo('alex_chen', 'Student@123')">
+                            <span class="demo-chip-role">Student</span>
+                            <span class="demo-chip-name">Alex Chen (CS)</span>
                         </div>
-                        <div class="form-group">
-                            <label>Student ID (Private)</label>
-                            <input type="text" id="regStudentId" placeholder="ST-2026-XXXX" required>
+                        <div class="demo-chip" onclick="quickLoginDemo('campus_mod', 'Mod@123')">
+                            <span class="demo-chip-role">Moderator</span>
+                            <span class="demo-chip-name">Prof. Clara Vance</span>
                         </div>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Department</label>
-                            <select id="regDepartment" required>
-                                <option value="Computer Science">Computer Science</option>
-                                <option value="Design & Media Arts">Design & Media Arts</option>
-                                <option value="Mechanical Engineering">Mechanical Engineering</option>
-                                <option value="Biomedical Sciences">Biomedical Sciences</option>
-                                <option value="Business & Economics">Business & Economics</option>
-                                <option value="Law & Public Policy">Law & Public Policy</option>
-                                <option value="Humanities & Social Sciences">Humanities</option>
-                            </select>
+                        <div class="demo-chip" onclick="quickLoginDemo('campus_admin', 'Admin@123')">
+                            <span class="demo-chip-role">Dean / Admin</span>
+                            <span class="demo-chip-name">Dr. J. Hayes</span>
                         </div>
-                        <div class="form-group">
-                            <label>Year / Semester</label>
-                            <select id="regYear" required>
-                                <option value="1st Year">1st Year (Freshman)</option>
-                                <option value="2nd Year">2nd Year (Sophomore)</option>
-                                <option value="3rd Year">3rd Year (Junior)</option>
-                                <option value="4th Year">4th Year (Senior)</option>
-                                <option value="Graduate / Masters">Graduate / Masters</option>
-                                <option value="PhD Candidate">PhD Candidate</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Degree / Program</label>
-                        <input type="text" id="regCourse" placeholder="e.g. B.S. Artificial Intelligence" required>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Create Password</label>
-                            <input type="password" id="regPassword" placeholder="Minimum 6 characters" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Confirm Password</label>
-                            <input type="password" id="regConfirmPassword" placeholder="Repeat password" required>
-                        </div>
-                    </div>
-
-                    <div class="form-actions-row">
-                        <button type="button" class="btn btn-secondary" onclick="backToRegStep1()">Back</button>
-                        <button type="submit" class="btn btn-primary" id="btnCompleteReg">Create Verified Account</button>
                     </div>
                 </div>
-            </form>
+
+                <!-- 1. SIGN IN FORM -->
+                <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+                    <div class="auth-form-group">
+                        <label class="auth-label">University Email or Username</label>
+                        <div class="auth-input-container">
+                            <input type="text" class="auth-input" id="loginInput" placeholder="alex.chen@student.university.edu" required autocomplete="username">
+                            <i class="fa-solid fa-envelope auth-input-icon"></i>
+                        </div>
+                    </div>
+
+                    <div class="auth-form-group">
+                        <div class="auth-label">
+                            <span>Password</span>
+                            <a href="javascript:void(0)" onclick="openInlineForgotFlow()" style="font-size:0.76rem; color:#818CF8;">Forgot password?</a>
+                        </div>
+                        <div class="auth-input-container">
+                            <input type="password" class="auth-input" id="loginPassword" placeholder="••••••••" required autocomplete="current-password">
+                            <i class="fa-solid fa-lock auth-input-icon"></i>
+                            <i class="fa-regular fa-eye password-toggle-btn" id="toggleLoginPassword" onclick="togglePasswordVisibility('loginPassword', 'toggleLoginPassword')"></i>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;">
+                        <label style="display:flex; align-items:center; gap:8px; font-size:0.8rem; color:#94A3B8; cursor:pointer;">
+                            <input type="checkbox" checked style="width:auto;"> Remember this university device
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn-auth-primary" id="loginSubmitBtn">
+                        <span>Sign In to UniGram</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <!-- 2. REALISTIC MULTI-STEP REGISTRATION FORM -->
+                <form id="registerForm" style="display:none;" onsubmit="handleRegisterSubmit(event)">
+                    <!-- Step Progress Indicator -->
+                    <div class="reg-step-indicator">
+                        <div class="step-bubble active" id="stepBubble1">1</div>
+                        <div class="step-line" id="stepLine1"></div>
+                        <div class="step-bubble" id="stepBubble2">2</div>
+                        <div class="step-line" id="stepLine2"></div>
+                        <div class="step-bubble" id="stepBubble3">3</div>
+                    </div>
+
+                    <!-- Step 1: University Email Domain Verification -->
+                    <div id="regStep1">
+                        <div class="auth-form-group">
+                            <label class="auth-label">
+                                <span>University Email Address</span>
+                                <span class="badge badge-verified" style="font-size:0.68rem;">Verified Domains Only</span>
+                            </label>
+                            <div class="auth-input-container">
+                                <input type="email" class="auth-input" id="regEmail" placeholder="yourname@student.university.edu" required oninput="checkDomainLive()" autocomplete="email">
+                                <i class="fa-solid fa-envelope auth-input-icon"></i>
+                            </div>
+                            <small class="domain-status-msg" id="domainStatusMsg" style="margin-top:4px; font-weight:600;"></small>
+                        </div>
+
+                        <!-- OTP Section (Shown after clicking Send Code) -->
+                        <div id="otpInputArea" style="display:none;">
+                            <div class="auth-code-pill" id="otpPreviewBanner">
+                                <span><i class="fa-solid fa-key text-warning"></i> Verification Code Sent:</span>
+                                <strong id="previewOtpCode">------</strong>
+                            </div>
+
+                            <label class="auth-label" style="margin-top:12px;">Enter 6-Digit Verification Code</label>
+                            <div class="otp-boxes-grid" id="otpBoxesGrid">
+                                <input type="text" maxlength="1" class="otp-box-input" id="otpBox1" oninput="handleOtpBoxInput(1, event)" onkeydown="handleOtpBoxKeyDown(1, event)" autofocus>
+                                <input type="text" maxlength="1" class="otp-box-input" id="otpBox2" oninput="handleOtpBoxInput(2, event)" onkeydown="handleOtpBoxKeyDown(2, event)">
+                                <input type="text" maxlength="1" class="otp-box-input" id="otpBox3" oninput="handleOtpBoxInput(3, event)" onkeydown="handleOtpBoxKeyDown(3, event)">
+                                <input type="text" maxlength="1" class="otp-box-input" id="otpBox4" oninput="handleOtpBoxInput(4, event)" onkeydown="handleOtpBoxKeyDown(4, event)">
+                                <input type="text" maxlength="1" class="otp-box-input" id="otpBox5" oninput="handleOtpBoxInput(5, event)" onkeydown="handleOtpBoxKeyDown(5, event)">
+                                <input type="text" maxlength="1" class="otp-box-input" id="otpBox6" oninput="handleOtpBoxInput(6, event)" onkeydown="handleOtpBoxKeyDown(6, event)">
+                            </div>
+                            <input type="hidden" id="regOtp">
+                        </div>
+
+                        <div style="margin-top:14px;">
+                            <button type="button" class="btn-auth-primary" id="btnRequestOtp" onclick="requestVerificationOtp()">
+                                <span>Verify Email & Send Code</span>
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </button>
+                            <button type="button" class="btn-auth-primary" id="btnProceedToStep2" style="display:none;" onclick="goToRegStep(2)">
+                                <span>Continue to Profile Setup</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Academic Profile Setup -->
+                    <div id="regStep2" style="display:none;">
+                        <div class="auth-form-group">
+                            <label class="auth-label">Full Legal / Preferred Name</label>
+                            <div class="auth-input-container">
+                                <input type="text" class="auth-input" id="regFullName" placeholder="e.g. Maya Lin" required>
+                                <i class="fa-solid fa-user auth-input-icon"></i>
+                            </div>
+                        </div>
+
+                        <div class="auth-form-group">
+                            <label class="auth-label">
+                                <span>Student ID / University ID</span>
+                                <span style="font-size:0.7rem; color:#34D399;"><i class="fa-solid fa-lock"></i> Encrypted & Strictly Private</span>
+                            </label>
+                            <div class="auth-input-container">
+                                <input type="text" class="auth-input" id="regStudentId" placeholder="ST-2026-8841" required>
+                                <i class="fa-solid fa-id-card auth-input-icon"></i>
+                            </div>
+                            <div class="student-id-privacy-banner">
+                                <i class="fa-solid fa-shield-check text-success"></i>
+                                <span>Your Student ID is verified against university records and will <strong>never</strong> be displayed on your profile.</span>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="auth-form-group">
+                                <label class="auth-label">Department</label>
+                                <select id="regDepartment" class="auth-input" style="padding-left:14px;" required>
+                                    <option value="Computer Science">Computer Science</option>
+                                    <option value="Design & Media Arts">Design & Media Arts</option>
+                                    <option value="Mechanical Engineering">Mechanical Engineering</option>
+                                    <option value="Biomedical Sciences">Biomedical Sciences</option>
+                                    <option value="Business & Economics">Business & Economics</option>
+                                    <option value="Law & Public Policy">Law & Public Policy</option>
+                                    <option value="Humanities">Humanities</option>
+                                </select>
+                            </div>
+                            <div class="auth-form-group">
+                                <label class="auth-label">Academic Year</label>
+                                <select id="regYear" class="auth-input" style="padding-left:14px;" required>
+                                    <option value="1st Year">1st Year (Freshman)</option>
+                                    <option value="2nd Year">2nd Year (Sophomore)</option>
+                                    <option value="3rd Year">3rd Year (Junior)</option>
+                                    <option value="4th Year">4th Year (Senior)</option>
+                                    <option value="Graduate / Masters">Graduate</option>
+                                    <option value="PhD Candidate">PhD Candidate</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="auth-form-group">
+                            <label class="auth-label">Degree / Program</label>
+                            <div class="auth-input-container">
+                                <input type="text" class="auth-input" id="regCourse" placeholder="e.g. B.S. Artificial Intelligence" required>
+                                <i class="fa-solid fa-graduation-cap auth-input-icon"></i>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; gap:10px; margin-top:16px;">
+                            <button type="button" class="btn btn-secondary" onclick="goToRegStep(1)" style="flex:0.4;">
+                                <i class="fa-solid fa-arrow-left"></i> Back
+                            </button>
+                            <button type="button" class="btn-auth-primary" onclick="goToRegStep(3)" style="flex:1; margin-top:0;">
+                                <span>Continue to Security</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Password & Security -->
+                    <div id="regStep3" style="display:none;">
+                        <div class="auth-form-group">
+                            <label class="auth-label">Create Password</label>
+                            <div class="auth-input-container">
+                                <input type="password" class="auth-input" id="regPassword" placeholder="Minimum 6 characters" required oninput="evaluatePasswordStrength(this.value)">
+                                <i class="fa-solid fa-lock auth-input-icon"></i>
+                                <i class="fa-regular fa-eye password-toggle-btn" id="toggleRegPassword" onclick="togglePasswordVisibility('regPassword', 'toggleRegPassword')"></i>
+                            </div>
+                            <!-- Strength Meter -->
+                            <div class="password-strength-wrap">
+                                <div class="strength-bar-track">
+                                    <div class="strength-bar-fill" id="strengthBarFill"></div>
+                                </div>
+                                <span class="strength-text" id="strengthBarText">Password strength: Empty</span>
+                            </div>
+                        </div>
+
+                        <div class="auth-form-group">
+                            <label class="auth-label">Confirm Password</label>
+                            <div class="auth-input-container">
+                                <input type="password" class="auth-input" id="regConfirmPassword" placeholder="Repeat password" required oninput="checkPasswordMatch()">
+                                <i class="fa-solid fa-lock-check auth-input-icon"></i>
+                            </div>
+                            <small id="passwordMatchMsg" style="font-size:0.75rem; font-weight:600;"></small>
+                        </div>
+
+                        <div style="margin:14px 0;">
+                            <label style="display:flex; align-items:flex-start; gap:8px; font-size:0.78rem; color:#94A3B8; cursor:pointer; line-height:1.4;">
+                                <input type="checkbox" id="agreeConduct" checked required style="width:auto; margin-top:3px;">
+                                <span>I agree to the University Community Guidelines, Academic Honor Code, and Student Privacy Policy.</span>
+                            </label>
+                        </div>
+
+                        <div style="display:flex; gap:10px; margin-top:16px;">
+                            <button type="button" class="btn btn-secondary" onclick="goToRegStep(2)" style="flex:0.4;">
+                                <i class="fa-solid fa-arrow-left"></i> Back
+                            </button>
+                            <button type="submit" class="btn-auth-primary" id="btnCompleteReg" style="flex:1; margin-top:0;">
+                                <i class="fa-solid fa-circle-check"></i>
+                                <span>Complete Verified Registration</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- 3. INLINE FORGOT PASSWORD VIEW -->
+                <div id="forgotPasswordView" style="display:none;">
+                    <div style="margin-bottom:18px;">
+                        <h3 style="font-size:1.25rem; color:#FFFFFF; margin-bottom:4px;"><i class="fa-solid fa-key text-warning"></i> Reset Campus Password</h3>
+                        <p style="font-size:0.84rem; color:#94A3B8;">Enter your registered university email to receive a password reset code.</p>
+                    </div>
+
+                    <div id="forgotStep1">
+                        <div class="auth-form-group">
+                            <label class="auth-label">University Email</label>
+                            <div class="auth-input-container">
+                                <input type="email" class="auth-input" id="forgotEmail" placeholder="yourname@student.university.edu" required>
+                                <i class="fa-solid fa-envelope auth-input-icon"></i>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-auth-primary" id="btnSendForgotOtp" onclick="handleSendForgotOtp()">
+                            <span>Send Reset Code</span>
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+
+                    <div id="forgotStep2" style="display:none;">
+                        <div class="auth-code-pill">
+                            <span><i class="fa-solid fa-key text-warning"></i> Reset Code:</span>
+                            <strong id="previewForgotOtp">------</strong>
+                        </div>
+                        <div class="auth-form-group">
+                            <label class="auth-label">6-Digit Reset Code</label>
+                            <input type="text" class="auth-input" id="forgotOtpInput" placeholder="123456" maxlength="6" required>
+                        </div>
+                        <div class="auth-form-group">
+                            <label class="auth-label">New Password</label>
+                            <input type="password" class="auth-input" id="forgotNewPassword" placeholder="Minimum 6 characters" required>
+                        </div>
+                        <button type="button" class="btn-auth-primary" id="btnSubmitNewPassword" onclick="handleSubmitNewPassword()">
+                            <span>Update Password & Sign In</span>
+                            <i class="fa-solid fa-check"></i>
+                        </button>
+                    </div>
+
+                    <div style="text-align:center; margin-top:16px;">
+                        <a href="javascript:void(0)" onclick="closeInlineForgotFlow()" style="font-size:0.84rem; color:#818CF8; font-weight:600;">
+                            <i class="fa-solid fa-arrow-left"></i> Back to Sign In
+                        </a>
+                    </div>
+                </div>
+
+            </div>
         </div>
     </div>
 

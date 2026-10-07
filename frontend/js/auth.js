@@ -1,15 +1,180 @@
-// UniGram Authentication & Verification Module
+// UniGram Realistic Authentication & Verification Controller
 
+let currentRegStep = 1;
+let forgotUserEmail = '';
+
+// Switch between Sign In and Join Campus
 function switchAuthTab(tab) {
     const isLogin = (tab === 'login');
     document.getElementById('loginForm').style.display = isLogin ? 'block' : 'none';
     document.getElementById('registerForm').style.display = isLogin ? 'none' : 'block';
-    
+    document.getElementById('forgotPasswordView').style.display = 'none';
+
     document.getElementById('tabLoginBtn').classList.toggle('active', isLogin);
     document.getElementById('tabRegisterBtn').classList.toggle('active', !isLogin);
+    
+    // Show demo bar only on login tab
+    const demoBar = document.getElementById('authDemoBar');
+    if (demoBar) demoBar.style.display = isLogin ? 'block' : 'none';
+
+    if (!isLogin && currentRegStep === 1) {
+        goToRegStep(1);
+    }
 }
 
-// Live Domain Validator on Registration
+// Password Visibility Toggle (Show / Hide Eye)
+function togglePasswordVisibility(inputId, iconId) {
+    const input = document.getElementById(inputId);
+    const icon = document.getElementById(iconId);
+    if (!input || !icon) return;
+
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fa-regular fa-eye-slash password-toggle-btn';
+    } else {
+        input.type = 'password';
+        icon.className = 'fa-regular fa-eye password-toggle-btn';
+    }
+}
+
+// Password Strength Evaluation
+function evaluatePasswordStrength(password) {
+    const bar = document.getElementById('strengthBarFill');
+    const text = document.getElementById('strengthBarText');
+    if (!bar || !text) return;
+
+    if (!password) {
+        bar.style.width = '0%';
+        bar.style.backgroundColor = 'transparent';
+        text.textContent = 'Password strength: Empty';
+        text.style.color = '#94A3B8';
+        return;
+    }
+
+    let score = 0;
+    if (password.length >= 6) score += 25;
+    if (password.length >= 8) score += 25;
+    if (/[A-Z]/.test(password)) score += 15;
+    if (/[0-9]/.test(password)) score += 15;
+    if (/[^A-Za-z0-9]/.test(password)) score += 20;
+
+    bar.style.width = `${Math.min(score, 100)}%`;
+
+    if (score < 40) {
+        bar.style.backgroundColor = '#EF4444';
+        text.textContent = 'Password strength: Weak';
+        text.style.color = '#EF4444';
+    } else if (score < 70) {
+        bar.style.backgroundColor = '#F59E0B';
+        text.textContent = 'Password strength: Medium';
+        text.style.color = '#F59E0B';
+    } else {
+        bar.style.backgroundColor = '#10B981';
+        text.textContent = 'Password strength: Strong & Secure';
+        text.style.color = '#34D399';
+    }
+}
+
+// Live Password Match Check
+function checkPasswordMatch() {
+    const p1 = document.getElementById('regPassword').value;
+    const p2 = document.getElementById('regConfirmPassword').value;
+    const msg = document.getElementById('passwordMatchMsg');
+    if (!msg) return;
+
+    if (!p2) {
+        msg.textContent = '';
+        return;
+    }
+
+    if (p1 === p2) {
+        msg.textContent = '✓ Passwords match';
+        msg.style.color = '#34D399';
+    } else {
+        msg.textContent = '✗ Passwords do not match';
+        msg.style.color = '#EF4444';
+    }
+}
+
+// 6-Digit OTP Box Auto-Advance & Paste Handling
+function handleOtpBoxInput(index, event) {
+    const input = event.target;
+    let val = input.value;
+
+    // Handle full 6-digit paste
+    if (val.length > 1) {
+        val = val.replace(/\D/g, '');
+        for (let i = 0; i < 6; i++) {
+            const box = document.getElementById(`otpBox${i + 1}`);
+            if (box && val[i]) {
+                box.value = val[i];
+            }
+        }
+        syncOtpValue();
+        const lastBox = document.getElementById('otpBox6');
+        if (lastBox) lastBox.focus();
+        return;
+    }
+
+    // Auto advance to next box
+    if (val && index < 6) {
+        const nextBox = document.getElementById(`otpBox${index + 1}`);
+        if (nextBox) nextBox.focus();
+    }
+
+    syncOtpValue();
+}
+
+function handleOtpBoxKeyDown(index, event) {
+    if (event.key === 'Backspace' && !event.target.value && index > 1) {
+        const prevBox = document.getElementById(`otpBox${index - 1}`);
+        if (prevBox) {
+            prevBox.focus();
+            prevBox.value = '';
+        }
+    }
+}
+
+function syncOtpValue() {
+    let otp = '';
+    for (let i = 1; i <= 6; i++) {
+        const box = document.getElementById(`otpBox${i}`);
+        if (box) otp += box.value;
+    }
+    const hiddenOtp = document.getElementById('regOtp');
+    if (hiddenOtp) hiddenOtp.value = otp;
+}
+
+// Multi-Step Registration Wizard Navigation
+function goToRegStep(step) {
+    currentRegStep = step;
+
+    // Hide all step panels
+    document.getElementById('regStep1').style.display = (step === 1) ? 'block' : 'none';
+    document.getElementById('regStep2').style.display = (step === 2) ? 'block' : 'none';
+    document.getElementById('regStep3').style.display = (step === 3) ? 'block' : 'none';
+
+    // Update Progress Indicator Bubbles & Lines
+    for (let i = 1; i <= 3; i++) {
+        const bubble = document.getElementById(`stepBubble${i}`);
+        if (bubble) {
+            bubble.classList.toggle('active', i === step);
+            bubble.classList.toggle('completed', i < step);
+            if (i < step) {
+                bubble.innerHTML = '<i class="fa-solid fa-check"></i>';
+            } else {
+                bubble.textContent = i;
+            }
+        }
+    }
+
+    const line1 = document.getElementById('stepLine1');
+    const line2 = document.getElementById('stepLine2');
+    if (line1) line1.classList.toggle('active', step > 1);
+    if (line2) line2.classList.toggle('active', step > 2);
+}
+
+// Live University Domain Check
 async function checkDomainLive() {
     const email = document.getElementById('regEmail').value.trim();
     const statusMsg = document.getElementById('domainStatusMsg');
@@ -22,18 +187,18 @@ async function checkDomainLive() {
         const res = await API.post('/auth/verify-domain', { email });
         if (res.valid) {
             statusMsg.textContent = `✓ ${res.message}`;
-            statusMsg.className = 'domain-status-msg text-success';
+            statusMsg.style.color = '#34D399';
         } else {
             statusMsg.textContent = `✗ ${res.message}`;
-            statusMsg.className = 'domain-status-msg text-danger';
+            statusMsg.style.color = '#EF4444';
         }
     } catch (err) {
-        statusMsg.textContent = 'Error verifying university domain.';
-        statusMsg.className = 'domain-status-msg text-danger';
+        statusMsg.textContent = 'Error validating university domain.';
+        statusMsg.style.color = '#EF4444';
     }
 }
 
-// Request OTP for Email Verification
+// Request OTP
 async function requestVerificationOtp() {
     const email = document.getElementById('regEmail').value.trim();
     if (!email) {
@@ -49,30 +214,43 @@ async function requestVerificationOtp() {
         const res = await API.post('/auth/send-otp', { email });
         showToast(res.message, 'success');
 
-        // Move to Step 2
-        document.getElementById('regStep1').style.display = 'none';
-        document.getElementById('regStep2').style.display = 'block';
+        // Show OTP box area & proceed button
+        document.getElementById('otpInputArea').style.display = 'block';
+        btn.style.display = 'none';
+        document.getElementById('btnProceedToStep2').style.display = 'flex';
 
         if (res.demo_otp) {
             document.getElementById('previewOtpCode').textContent = res.demo_otp;
-            document.getElementById('regOtp').value = res.demo_otp;
+            // Pre-fill OTP boxes for convenience
+            for (let i = 0; i < 6; i++) {
+                const box = document.getElementById(`otpBox${i + 1}`);
+                if (box && res.demo_otp[i]) box.value = res.demo_otp[i];
+            }
+            syncOtpValue();
         }
+
+        const firstBox = document.getElementById('otpBox1');
+        if (firstBox) firstBox.focus();
     } catch (err) {
         showToast(err.message, 'error');
     } finally {
         btn.disabled = false;
-        btn.innerHTML = 'Verify Email & Send Code';
+        btn.innerHTML = '<span>Verify Email & Send Code</span> <i class="fa-solid fa-paper-plane"></i>';
     }
 }
 
-function backToRegStep1() {
-    document.getElementById('regStep1').style.display = 'block';
-    document.getElementById('regStep2').style.display = 'none';
-}
-
-// Submit Registration Form
+// Submit Full Registration
 async function handleRegisterSubmit(e) {
     e.preventDefault();
+    syncOtpValue();
+
+    const otp = document.getElementById('regOtp').value.trim();
+    if (otp.length < 6) {
+        showToast('Please enter the 6-digit verification code sent to your email.', 'error');
+        goToRegStep(1);
+        return;
+    }
+
     const password = document.getElementById('regPassword').value;
     const confirmPassword = document.getElementById('regConfirmPassword').value;
 
@@ -91,7 +269,7 @@ async function handleRegisterSubmit(e) {
         email: document.getElementById('regEmail').value.trim(),
         student_id: document.getElementById('regStudentId').value.trim(),
         password: password,
-        otp: document.getElementById('regOtp').value.trim(),
+        otp: otp,
         department: document.getElementById('regDepartment').value,
         course: document.getElementById('regCourse').value.trim(),
         year: document.getElementById('regYear').value
@@ -99,7 +277,7 @@ async function handleRegisterSubmit(e) {
 
     const submitBtn = document.getElementById('btnCompleteReg');
     submitBtn.disabled = true;
-    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Creating Account...';
+    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Creating Verified Account...';
 
     try {
         const res = await API.post('/auth/register', payload);
@@ -112,11 +290,11 @@ async function handleRegisterSubmit(e) {
         showToast(err.message, 'error');
     } finally {
         submitBtn.disabled = false;
-        submitBtn.innerHTML = 'Create Verified Account';
+        submitBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> <span>Complete Verified Registration</span>';
     }
 }
 
-// Handle Login Submit
+// Submit Login Form
 async function handleLoginSubmit(e) {
     e.preventDefault();
     const login = document.getElementById('loginInput').value.trim();
@@ -124,7 +302,7 @@ async function handleLoginSubmit(e) {
 
     const submitBtn = document.getElementById('loginSubmitBtn');
     submitBtn.disabled = true;
-    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Signing In...';
+    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Authenticating with Campus Directory...';
 
     try {
         const res = await API.post('/auth/login', { login, password });
@@ -137,25 +315,25 @@ async function handleLoginSubmit(e) {
         showToast(err.message, 'error');
     } finally {
         submitBtn.disabled = false;
-        submitBtn.innerHTML = 'Sign In to UniGram';
+        submitBtn.innerHTML = '<span>Sign In to UniGram</span> <i class="fa-solid fa-arrow-right"></i>';
     }
 }
 
-// Fast Demo Login
+// 1-Click Fast Demo Login
 async function quickLoginDemo(username, password) {
     try {
         const res = await API.post('/auth/login', { login: username, password });
         API.setToken(res.token);
         State.setCurrentUser(res.user);
         closeModal('authModal');
-        showToast(`Signed in as ${res.user.full_name} (${res.user.role})`, 'success');
+        showToast(`Welcome back, ${res.user.full_name}! (${res.user.role.toUpperCase()})`, 'success');
         await bootstrapApp();
     } catch (err) {
         showToast(err.message, 'error');
     }
 }
 
-// Demo Account Switcher (from Desktop Sidebar)
+// Demo Account Switcher
 async function switchDemoAccount(username) {
     const pwds = {
         'alex_chen': 'Student@123',
@@ -175,33 +353,85 @@ async function handleLogout() {
     State.currentUser = null;
     showToast('Signed out of UniGram.', 'info');
     openModal('authModal');
+    switchAuthTab('login');
 }
 
-// Forgot Password Dialog Flow
-async function openForgotPasswordFlow() {
-    const email = prompt('Enter your registered university email:');
-    if (!email) return;
+// Inline Forgot Password Flow
+function openInlineForgotFlow() {
+    document.getElementById('loginForm').style.display = 'none';
+    document.getElementById('registerForm').style.display = 'none';
+    document.getElementById('authModeSwitcher').style.display = 'none';
+    document.getElementById('authDemoBar').style.display = 'none';
+    document.getElementById('forgotPasswordView').style.display = 'block';
+    document.getElementById('forgotStep1').style.display = 'block';
+    document.getElementById('forgotStep2').style.display = 'none';
+}
+
+function closeInlineForgotFlow() {
+    document.getElementById('forgotPasswordView').style.display = 'none';
+    document.getElementById('authModeSwitcher').style.display = 'flex';
+    document.getElementById('authDemoBar').style.display = 'block';
+    switchAuthTab('login');
+}
+
+async function handleSendForgotOtp() {
+    const email = document.getElementById('forgotEmail').value.trim();
+    if (!email) {
+        showToast('Please enter your university email.', 'error');
+        return;
+    }
+
+    forgotUserEmail = email;
+    const btn = document.getElementById('btnSendForgotOtp');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending Code...';
 
     try {
         const res = await API.post('/auth/forgot-password', { email });
         showToast(res.message, 'success');
-        
-        const otp = prompt(`Enter the 6-digit reset code sent to ${email} (Demo Code: ${res.demo_otp || 'check server log'}):`);
-        if (!otp) return;
-        
-        const newPassword = prompt('Enter your new password (minimum 6 characters):');
-        if (!newPassword || newPassword.length < 6) {
-            showToast('Invalid password length.', 'error');
-            return;
+        document.getElementById('forgotStep1').style.display = 'none';
+        document.getElementById('forgotStep2').style.display = 'block';
+        if (res.demo_otp) {
+            document.getElementById('previewForgotOtp').textContent = res.demo_otp;
+            document.getElementById('forgotOtpInput').value = res.demo_otp;
         }
-
-        const resetRes = await API.post('/auth/reset-password', {
-            email,
-            otp,
-            new_password: newPassword
-        });
-        showToast(resetRes.message, 'success');
     } catch (err) {
         showToast(err.message, 'error');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Send Reset Code</span> <i class="fa-solid fa-paper-plane"></i>';
+    }
+}
+
+async function handleSubmitNewPassword() {
+    const otp = document.getElementById('forgotOtpInput').value.trim();
+    const newPassword = document.getElementById('forgotNewPassword').value;
+
+    if (!otp || otp.length < 6) {
+        showToast('Please enter the 6-digit reset code.', 'error');
+        return;
+    }
+    if (!newPassword || newPassword.length < 6) {
+        showToast('Password must be at least 6 characters.', 'error');
+        return;
+    }
+
+    const btn = document.getElementById('btnSubmitNewPassword');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Updating Password...';
+
+    try {
+        const res = await API.post('/auth/reset-password', {
+            email: forgotUserEmail,
+            otp: otp,
+            new_password: newPassword
+        });
+        showToast(res.message, 'success');
+        closeInlineForgotFlow();
+    } catch (err) {
+        showToast(err.message, 'error');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Update Password & Sign In</span> <i class="fa-solid fa-check"></i>';
     }
 }
