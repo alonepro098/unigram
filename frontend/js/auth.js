@@ -239,6 +239,51 @@ async function requestVerificationOtp() {
     }
 }
 
+// Live Custom Username Availability Check
+let usernameCheckTimeout = null;
+async function checkCustomUsernameAvailability() {
+    const usernameInput = document.getElementById('regUsername');
+    const statusMsg = document.getElementById('usernameStatusMsg');
+    if (!usernameInput || !statusMsg) return;
+
+    const val = usernameInput.value.trim().toLowerCase();
+    if (!val) {
+        statusMsg.textContent = '';
+        return;
+    }
+
+    if (val.length < 3) {
+        statusMsg.textContent = '✗ Username must be at least 3 characters.';
+        statusMsg.style.color = '#EF4444';
+        return;
+    }
+
+    if (!/^[a-zA-Z0-9_]+$/.test(val)) {
+        statusMsg.textContent = '✗ Only letters, numbers, and underscores allowed.';
+        statusMsg.style.color = '#EF4444';
+        return;
+    }
+
+    statusMsg.textContent = 'Checking availability...';
+    statusMsg.style.color = '#94A3B8';
+
+    clearTimeout(usernameCheckTimeout);
+    usernameCheckTimeout = setTimeout(async () => {
+        try {
+            const res = await API.get(`/auth/check-username?username=${encodeURIComponent(val)}`);
+            if (res.available) {
+                statusMsg.textContent = `✓ @${val} is available!`;
+                statusMsg.style.color = '#34D399';
+            } else {
+                statusMsg.textContent = `✗ @${val} is already taken.`;
+                statusMsg.style.color = '#EF4444';
+            }
+        } catch (e) {
+            statusMsg.textContent = '';
+        }
+    }, 300);
+}
+
 // Submit Full Registration
 async function handleRegisterSubmit(e) {
     e.preventDefault();
@@ -248,6 +293,20 @@ async function handleRegisterSubmit(e) {
     if (otp.length < 6) {
         showToast('Please enter the 6-digit verification code sent to your email.', 'error');
         goToRegStep(1);
+        return;
+    }
+
+    const username = document.getElementById('regUsername').value.trim().toLowerCase();
+    if (!username || username.length < 3) {
+        showToast('Please enter a valid unique username (at least 3 characters).', 'error');
+        goToRegStep(2);
+        return;
+    }
+
+    const dob = document.getElementById('regDob').value;
+    if (!dob) {
+        showToast('Please select your Date of Birth.', 'error');
+        goToRegStep(2);
         return;
     }
 
@@ -266,7 +325,9 @@ async function handleRegisterSubmit(e) {
 
     const payload = {
         full_name: document.getElementById('regFullName').value.trim(),
+        username: username,
         email: document.getElementById('regEmail').value.trim(),
+        dob: dob,
         student_id: document.getElementById('regStudentId').value.trim(),
         password: password,
         otp: otp,
