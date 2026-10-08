@@ -149,17 +149,23 @@ class UpdateSettingsRequest(BaseModel):
     tagline: Optional[str] = None
     maintenance_mode: Optional[str] = None
 
-# Helper: Check Allowed Email Domain
+# Helper: Check Allowed Email (Allows all standard valid emails)
 def check_email_domain(email: str) -> tuple[bool, Optional[str]]:
-    if "@" not in email:
+    if not email or "@" not in email:
         return False, None
+    email = email.strip().lower()
+    # Validate standard email format
+    email_pattern = r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$'
+    if not re.match(email_pattern, email):
+        return False, None
+        
     domain_part = email.split("@")[1].strip().lower()
     conn = get_db_connection()
     row = conn.execute("SELECT university_name FROM allowed_domains WHERE domain = ? AND is_active = 1", (domain_part,)).fetchone()
     conn.close()
     if row:
         return True, row["university_name"]
-    return False, None
+    return True, "Valid Email"
 
 # Helper: Create Notification
 def create_notification(user_id: int, actor_id: int, ntype: str, entity_type: str, entity_id: int, message: str):
@@ -181,19 +187,14 @@ def create_notification(user_id: int, actor_id: int, ntype: str, entity_type: st
 def verify_domain(data: DomainVerifyRequest):
     is_valid, uni_name = check_email_domain(data.email)
     if not is_valid:
-        conn = get_db_connection()
-        domains = conn.execute("SELECT domain, university_name FROM allowed_domains WHERE is_active = 1").fetchall()
-        conn.close()
-        allowed = [f"@{d['domain']}" for d in domains]
         return {
             "valid": False,
-            "message": f"This email domain is not authorized. Allowed domains: {', '.join(allowed)}",
-            "allowed_domains": allowed
+            "message": "Please enter a valid email address (e.g. name@gmail.com)."
         }
     return {
         "valid": True,
         "university_name": uni_name,
-        "message": f"Authorized university email ({uni_name})"
+        "message": "Valid email address verified"
     }
 
 @app.post("/api/auth/send-otp")
@@ -201,7 +202,7 @@ def send_otp(data: SendOTPRequest):
     email = data.email.strip().lower()
     is_valid, _ = check_email_domain(email)
     if not is_valid:
-        raise HTTPException(status_code=400, detail="Invalid or unauthorized university email domain.")
+        raise HTTPException(status_code=400, detail="Please enter a valid email address (e.g. yourname@gmail.com).")
 
     # Generate 6-digit OTP
     otp = f"{secrets.randbelow(900000) + 100000}"
@@ -247,7 +248,7 @@ def register(data: RegisterRequest):
     email = data.email.strip().lower()
     is_valid, _ = check_email_domain(email)
     if not is_valid:
-        raise HTTPException(status_code=400, detail="Unauthorized university email domain.")
+        raise HTTPException(status_code=400, detail="Please enter a valid email address.")
 
     conn = get_db_connection()
 
