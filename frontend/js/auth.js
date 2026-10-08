@@ -145,98 +145,38 @@ function syncOtpValue() {
     if (hiddenOtp) hiddenOtp.value = otp;
 }
 
-// Multi-Step Registration Wizard Navigation
-function goToRegStep(step) {
-    currentRegStep = step;
+let regAvatarFile = null;
 
-    // Hide all step panels
-    document.getElementById('regStep1').style.display = (step === 1) ? 'block' : 'none';
-    document.getElementById('regStep2').style.display = (step === 2) ? 'block' : 'none';
-    document.getElementById('regStep3').style.display = (step === 3) ? 'block' : 'none';
-
-    // Update Progress Indicator Bubbles & Lines
-    for (let i = 1; i <= 3; i++) {
-        const bubble = document.getElementById(`stepBubble${i}`);
-        if (bubble) {
-            bubble.classList.toggle('active', i === step);
-            bubble.classList.toggle('completed', i < step);
-            if (i < step) {
-                bubble.innerHTML = '<i class="fa-solid fa-check"></i>';
-            } else {
-                bubble.textContent = i;
-            }
-        }
-    }
-
-    const line1 = document.getElementById('stepLine1');
-    const line2 = document.getElementById('stepLine2');
-    if (line1) line1.classList.toggle('active', step > 1);
-    if (line2) line2.classList.toggle('active', step > 2);
+// Trigger avatar file browser
+function triggerRegAvatarSelect() {
+    const input = document.getElementById('regAvatarInput');
+    if (input) input.click();
 }
 
-// Live Email Format & Domain Check
-async function checkDomainLive() {
-    const email = document.getElementById('regEmail').value.trim();
-    const statusMsg = document.getElementById('domainStatusMsg');
-    if (!email || !email.includes('@')) {
-        statusMsg.textContent = '';
+// Handle avatar file selection preview
+function handleRegAvatarSelect(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+        showToast('Please select a valid image file (JPG, PNG, WebP).', 'error');
         return;
     }
 
-    try {
-        const res = await API.post('/auth/verify-domain', { email });
-        if (res.valid) {
-            statusMsg.textContent = `✓ ${res.message}`;
-            statusMsg.style.color = '#34D399';
-        } else {
-            statusMsg.textContent = `✗ ${res.message}`;
-            statusMsg.style.color = '#EF4444';
-        }
-    } catch (err) {
-        statusMsg.textContent = 'Error validating email address.';
-        statusMsg.style.color = '#EF4444';
-    }
-}
-
-// Request OTP
-async function requestVerificationOtp() {
-    const email = document.getElementById('regEmail').value.trim();
-    if (!email) {
-        showToast('Please enter your email address.', 'error');
+    if (file.size > 10 * 1024 * 1024) {
+        showToast('Image size exceeds 10MB limit.', 'error');
         return;
     }
 
-    const btn = document.getElementById('btnRequestOtp');
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying Email Address...';
-
-    try {
-        const res = await API.post('/auth/send-otp', { email });
-        showToast(res.message, 'success');
-
-        // Show OTP box area & proceed button
-        document.getElementById('otpInputArea').style.display = 'block';
-        btn.style.display = 'none';
-        document.getElementById('btnProceedToStep2').style.display = 'flex';
-
-        if (res.demo_otp) {
-            document.getElementById('previewOtpCode').textContent = res.demo_otp;
-            // Pre-fill OTP boxes for convenience
-            for (let i = 0; i < 6; i++) {
-                const box = document.getElementById(`otpBox${i + 1}`);
-                if (box && res.demo_otp[i]) box.value = res.demo_otp[i];
-            }
-            syncOtpValue();
+    regAvatarFile = file;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const preview = document.getElementById('regAvatarPreview');
+        if (preview) {
+            preview.src = e.target.result;
         }
-
-        const firstBox = document.getElementById('otpBox1');
-        if (firstBox) firstBox.focus();
-    } catch (err) {
-        showToast(err.message, 'error');
-    } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<span>Verify Email & Send Code</span> <i class="fa-solid fa-paper-plane"></i>';
-    }
+    };
+    reader.readAsDataURL(file);
 }
 
 // Live Custom Username Availability Check
@@ -246,7 +186,7 @@ async function checkCustomUsernameAvailability() {
     const statusMsg = document.getElementById('usernameStatusMsg');
     if (!usernameInput || !statusMsg) return;
 
-    const val = usernameInput.value.trim().toLowerCase();
+    const val = usernameInput.value.trim().toLowerCase().replace(/^@+/, '');
     if (!val) {
         statusMsg.textContent = '';
         return;
@@ -284,29 +224,56 @@ async function checkCustomUsernameAvailability() {
     }, 300);
 }
 
-// Submit Full Registration
-async function handleRegisterSubmit(e) {
-    e.preventDefault();
-    syncOtpValue();
-
-    const otp = document.getElementById('regOtp').value.trim();
-    if (otp.length < 6) {
-        showToast('Please enter the 6-digit verification code sent to your email.', 'error');
-        goToRegStep(1);
+// Live Email Format & Domain Check
+async function checkDomainLive() {
+    const email = document.getElementById('regEmail').value.trim();
+    const statusMsg = document.getElementById('domainStatusMsg');
+    if (!statusMsg) return;
+    if (!email || !email.includes('@')) {
+        statusMsg.textContent = '';
         return;
     }
 
-    const username = document.getElementById('regUsername').value.trim().toLowerCase();
+    try {
+        const res = await API.post('/auth/verify-domain', { email });
+        if (res.valid) {
+            statusMsg.textContent = `✓ ${res.message}`;
+            statusMsg.style.color = '#34D399';
+        } else {
+            statusMsg.textContent = `✗ ${res.message}`;
+            statusMsg.style.color = '#EF4444';
+        }
+    } catch (err) {
+        statusMsg.textContent = 'Valid email address';
+        statusMsg.style.color = '#34D399';
+    }
+}
+
+// Submit Full 1-Step Registration
+async function handleRegisterSubmit(e) {
+    e.preventDefault();
+
+    const fullName = document.getElementById('regFullName').value.trim();
+    if (!fullName) {
+        showToast('Please enter your full name.', 'error');
+        return;
+    }
+
+    const username = document.getElementById('regUsername').value.trim().toLowerCase().replace(/^@+/, '');
     if (!username || username.length < 3) {
         showToast('Please enter a valid unique username (at least 3 characters).', 'error');
-        goToRegStep(2);
+        return;
+    }
+
+    const email = document.getElementById('regEmail').value.trim();
+    if (!email || !email.includes('@')) {
+        showToast('Please enter a valid email address.', 'error');
         return;
     }
 
     const dob = document.getElementById('regDob').value;
     if (!dob) {
         showToast('Please select your Date of Birth.', 'error');
-        goToRegStep(2);
         return;
     }
 
@@ -323,35 +290,51 @@ async function handleRegisterSubmit(e) {
         return;
     }
 
-    const payload = {
-        full_name: document.getElementById('regFullName').value.trim(),
-        username: username,
-        email: document.getElementById('regEmail').value.trim(),
-        dob: dob,
-        student_id: document.getElementById('regStudentId').value.trim(),
-        password: password,
-        otp: otp,
-        department: document.getElementById('regDepartment').value,
-        course: document.getElementById('regCourse').value.trim(),
-        year: document.getElementById('regYear').value
-    };
-
     const submitBtn = document.getElementById('btnCompleteReg');
     submitBtn.disabled = true;
-    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Creating Verified Account...';
+    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Creating Your Account...';
 
     try {
+        let avatarUrl = null;
+        if (regAvatarFile) {
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Uploading Profile Photo...';
+            try {
+                const uploadRes = await API.uploadFile(regAvatarFile, 'avatars');
+                if (uploadRes && uploadRes.url) {
+                    avatarUrl = uploadRes.url;
+                }
+            } catch (upErr) {
+                console.warn('Avatar upload fallback:', upErr);
+            }
+        }
+
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Setting Up UniGram Profile...';
+
+        const payload = {
+            full_name: fullName,
+            username: username,
+            email: email,
+            dob: dob,
+            password: password,
+            department: document.getElementById('regDepartment') ? document.getElementById('regDepartment').value : 'General',
+            year: document.getElementById('regYear') ? document.getElementById('regYear').value : '1st Year'
+        };
+
+        if (avatarUrl) {
+            payload.avatar_url = avatarUrl;
+        }
+
         const res = await API.post('/auth/register', payload);
         API.setToken(res.token);
         State.setCurrentUser(res.user);
         closeModal('authModal');
-        showToast(res.message, 'success');
+        showToast(`🎉 Welcome to UniGram, @${res.user.username}!`, 'success');
         await bootstrapApp();
     } catch (err) {
-        showToast(err.message, 'error');
+        showToast(err.message || 'Registration failed. Please try again.', 'error');
     } finally {
         submitBtn.disabled = false;
-        submitBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> <span>Complete Verified Registration</span>';
+        submitBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> <span>Create UniGram Account</span>';
     }
 }
 

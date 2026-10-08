@@ -52,14 +52,14 @@ class RegisterRequest(BaseModel):
     full_name: str
     username: Optional[str] = ""
     email: str
-    student_id: str
     password: str
-    otp: str
+    student_id: Optional[str] = ""
+    otp: Optional[str] = ""
     dob: Optional[str] = ""
-    department: str
-    course: str
-    year: str
+    department: Optional[str] = "Computer Science"
+    course: Optional[str] = "B.Tech"
     avatar: Optional[str] = "/uploads/avatars/default.png"
+    avatar_url: Optional[str] = None
 
 class LoginRequest(BaseModel):
     login: str  # email or username
@@ -248,7 +248,7 @@ def register(data: RegisterRequest):
     email = data.email.strip().lower()
     is_valid, _ = check_email_domain(email)
     if not is_valid:
-        raise HTTPException(status_code=400, detail="Please enter a valid email address.")
+        raise HTTPException(status_code=400, detail="Please enter a valid email address (e.g. yourname@gmail.com).")
 
     conn = get_db_connection()
 
@@ -256,27 +256,16 @@ def register(data: RegisterRequest):
     reg_setting = conn.execute("SELECT value FROM university_settings WHERE key = 'registration_enabled'").fetchone()
     if reg_setting and reg_setting["value"] == "false":
         conn.close()
-        raise HTTPException(status_code=403, detail="New student registrations are currently paused by the administrator.")
-
-    # Verify OTP
-    v_row = conn.execute("""
-        SELECT * FROM email_verifications 
-        WHERE email = ? AND otp = ? AND is_used = 0 
-        ORDER BY id DESC LIMIT 1
-    """, (email, data.otp.strip())).fetchone()
-
-    if not v_row:
-        conn.close()
-        raise HTTPException(status_code=400, detail="Invalid or expired verification code.")
+        raise HTTPException(status_code=403, detail="New registrations are currently paused by the administrator.")
 
     # Check existing email
     exist_email = conn.execute("SELECT id FROM users WHERE LOWER(email) = ?", (email,)).fetchone()
     if exist_email:
         conn.close()
-        raise HTTPException(status_code=400, detail="An account with this university email already exists.")
+        raise HTTPException(status_code=400, detail="An account with this email address already exists. Please sign in.")
 
     # Handle custom username or fallback
-    custom_u = (data.username or "").strip().lower()
+    custom_u = (data.username or "").strip().lower().lstrip('@')
     if custom_u:
         if len(custom_u) < 3 or not re.match(r'^[a-zA-Z0-9_]+$', custom_u):
             conn.close()
@@ -293,7 +282,7 @@ def register(data: RegisterRequest):
         
         username = base_username
         counter = 1
-        while conn.execute("SELECT id FROM users WHERE username = ?", (username,)).fetchone():
+        while conn.execute("SELECT id FROM users WHERE LOWER(username) = ?", (username,)).fetchone():
             username = f"{base_username}_{counter}"
             counter += 1
 
@@ -305,14 +294,12 @@ def register(data: RegisterRequest):
             department, course, year, avatar, role, is_verified
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'student', 1)
     """, (
-        email, username, data.full_name.strip(), pwd_hash, data.student_id.strip(),
-        data.dob.strip() if data.dob else "", data.department.strip(), data.course.strip(), data.year.strip(),
-        data.avatar or "/uploads/avatars/default.png"
+        email, username, data.full_name.strip(), pwd_hash, (data.student_id or "").strip(),
+        (data.dob or "").strip(), (data.department or "Computer Science").strip(),
+        (data.course or "B.Tech").strip(), (data.year or "1st Year").strip(),
+        (data.avatar_url or data.avatar or "/uploads/avatars/default.png")
     ))
     new_user_id = conn.execute("SELECT last_insert_rowid() as id").fetchone()["id"]
-
-    # Mark OTP used
-    conn.execute("UPDATE email_verifications SET is_used = 1 WHERE id = ?", (v_row["id"],))
 
     # Auto join general club if exists
     gen_club = conn.execute("SELECT id FROM clubs LIMIT 1").fetchone()
@@ -321,7 +308,7 @@ def register(data: RegisterRequest):
 
     conn.commit()
 
-    # Create session token
+    # Create signed session token
     token = create_session_token(new_user_id)
     user_row = conn.execute("SELECT * FROM users WHERE id = ?", (new_user_id,)).fetchone()
     conn.close()
@@ -334,7 +321,7 @@ def register(data: RegisterRequest):
         "success": True,
         "token": token,
         "user": user_dict,
-        "message": "Account created and verified successfully! Welcome to UniGram."
+        "message": f"Welcome to UniGram, {user_dict['full_name']}! Your account is ready."
     }
 
 @app.post("/api/auth/login")
