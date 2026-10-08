@@ -339,12 +339,14 @@ def register(data: RegisterRequest):
 
 @app.post("/api/auth/login")
 def login(data: LoginRequest):
-    login_val = data.login.strip().lower()
+    raw_login = (data.login or "").strip()
+    login_val = raw_login.lower()
+    clean_u = login_val.lstrip('@').strip()
     conn = get_db_connection()
     user = conn.execute("""
         SELECT * FROM users 
-        WHERE LOWER(email) = ? OR LOWER(username) = ?
-    """, (login_val, login_val)).fetchone()
+        WHERE LOWER(email) = ? OR LOWER(username) = ? OR LOWER(username) = ?
+    """, (login_val, login_val, clean_u)).fetchone()
     conn.close()
 
     if not user:
@@ -597,19 +599,35 @@ def toggle_follow(user_id: int, current_user: dict = Depends(get_current_user)):
 
     if existing:
         conn.execute("DELETE FROM follows WHERE id = ?", (existing["id"],))
+        # Remove follow notification when unfollowed
+        conn.execute("DELETE FROM notifications WHERE user_id = ? AND actor_id = ? AND type = 'follow'", (user_id, current_user["id"]))
         conn.commit()
+        f_count = conn.execute("SELECT COUNT(*) as c FROM follows WHERE following_id = ? AND status = 'accepted'", (user_id,)).fetchone()["c"]
         conn.close()
-        return {"success": True, "following": False, "status": "unfollowed"}
+        return {
+            "success": True,
+            "following": False,
+            "status": "unfollowed",
+            "followers_count": f_count,
+            "message": f"Unfollowed @{target_user['username']}."
+        }
     else:
         status_val = "pending" if target_user["is_private"] else "accepted"
         conn.execute("INSERT INTO follows (follower_id, following_id, status) VALUES (?, ?, ?)", (current_user["id"], user_id, status_val))
         conn.commit()
-        conn.close()
 
         msg = f"{current_user['full_name']} sent you a follow request." if status_val == "pending" else f"{current_user['full_name']} started following you."
         create_notification(user_id, current_user["id"], "follow", "user", current_user["id"], msg)
 
-        return {"success": True, "following": (status_val == "accepted"), "status": status_val}
+        f_count = conn.execute("SELECT COUNT(*) as c FROM follows WHERE following_id = ? AND status = 'accepted'", (user_id,)).fetchone()["c"]
+        conn.close()
+        return {
+            "success": True,
+            "following": (status_val == "accepted"),
+            "status": status_val,
+            "followers_count": f_count,
+            "message": f"You are now following @{target_user['username']}!"
+        }
 
 @app.post("/api/users/{user_id}/block")
 def toggle_block(user_id: int, current_user: dict = Depends(get_current_user)):
