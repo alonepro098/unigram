@@ -744,7 +744,7 @@
 
     <!-- ==================== MODALS CONTAINER ==================== -->
     
-    <!-- 1. REALISTIC SPLIT-HERO AUTH / LOGIN / REGISTRATION MODAL -->
+    <!-- 1. REALISTIC TOP-AUTH + BOTTOM-INFO MODAL -->
     <div class="auth-fullscreen-overlay" id="authModal" style="display:none;">
         <!-- Animated Background Glow Mesh -->
         <div class="auth-mesh-bg">
@@ -753,66 +753,22 @@
             <div class="mesh-orb orb-3"></div>
         </div>
 
-        <div class="auth-master-card">
-            <!-- LEFT HERO PANEL (Campus Identity & Showcase) -->
-            <div class="auth-hero-panel">
-                <div>
-                    <div class="auth-hero-brand">
-                        <div class="auth-crest-icon">
-                            <i class="fa-solid fa-graduation-cap"></i>
-                        </div>
-                        <div class="auth-brand-titles">
-                            <h1>UniGram</h1>
-                            <span class="auth-brand-tagline">Your Campus. Your Community.</span>
-                        </div>
-                    </div>
-
-                    <div class="auth-hero-showcase">
-                        <span class="hero-highlight-badge">
-                            <i class="fa-solid fa-shield-check"></i> University Verified Members Only
-                        </span>
-
-                        <div class="hero-feature-card">
-                            <div class="feature-icon-box icon-indigo">
-                                <i class="fa-solid fa-comments"></i>
-                            </div>
-                            <div class="feature-texts">
-                                <h4>Direct & Group Chats</h4>
-                                <p>End-to-end encrypted messaging for project teams and campus peers.</p>
-                            </div>
-                        </div>
-
-                        <div class="hero-feature-card">
-                            <div class="feature-icon-box icon-emerald">
-                                <i class="fa-solid fa-camera-retro"></i>
-                            </div>
-                            <div class="feature-texts">
-                                <h4>24-Hour Campus Stories</h4>
-                                <p>Share lab breakthroughs, quad moments, and department stories.</p>
-                            </div>
-                        </div>
-
-                        <div class="hero-feature-card">
-                            <div class="feature-icon-box icon-amber">
-                                <i class="fa-solid fa-calendar-star"></i>
-                            </div>
-                            <div class="feature-texts">
-                                <h4>Campus Events & Clubs</h4>
-                                <p>RSVP to hackathons, cultural nights, and student societies.</p>
-                            </div>
-                        </div>
-                    </div>
+        <div class="auth-page-container">
+            <!-- Top Branding Header -->
+            <div class="auth-top-branding">
+                <div class="auth-crest-icon">
+                    <i class="fa-solid fa-graduation-cap"></i>
                 </div>
-
-                <div class="auth-live-stat">
-                    <span class="pulsing-dot"></span>
-                    <span><strong>400+ Students & Faculty</strong> active across campus right now</span>
+                <div class="auth-top-title">UniGram</div>
+                <div class="auth-top-subtitle">Your Campus. Your Community.</div>
+                <div class="auth-verified-pill">
+                    <i class="fa-solid fa-shield-check"></i> University Verified Platform
                 </div>
             </div>
 
-            <!-- RIGHT FORM PANEL (Sign In / Register / Reset) -->
-            <div class="auth-form-panel">
-                <!-- Mode Switcher Tabs -->
+            <!-- ==================== TOP AUTH CARD ==================== -->
+            <div class="auth-main-card">
+                <!-- Mode Switcher Tabs (Sign In vs Join Campus) -->
                 <div class="auth-mode-switcher" id="authModeSwitcher">
                     <button type="button" class="auth-mode-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">
                         <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In
@@ -849,7 +805,7 @@
                     <div class="auth-form-group">
                         <label class="auth-label">University Email or Username</label>
                         <div class="auth-input-container">
-                            <input type="text" class="auth-input" id="loginInput" placeholder="alex.chen@student.university.edu" required autocomplete="username">
+                            <input type="text" class="auth-input" id="loginInput" placeholder="alex.chen@student.university.edu or username" required autocomplete="username">
                             <i class="fa-solid fa-envelope auth-input-icon"></i>
                         </div>
                     </div>
@@ -912,7 +868,7 @@
 
                             <label class="auth-label" style="margin-top:12px;">Enter 6-Digit Verification Code</label>
                             <div class="otp-boxes-grid" id="otpBoxesGrid">
-                                <input type="text" maxlength="1" class="otp-box-input" id="otpBox1" oninput="handleOtpBoxInput(1, event)" onkeydown="handleOtpBoxKeyDown(1, event)" autofocus>
+                                <input type="text" maxlength="1" class="otp-box-input" id="otpBox1" oninput="handleOtpBoxInput(1, event)" onkeydown="handleOtpBoxKeyDown(1, event)">
                                 <input type="text" maxlength="1" class="otp-box-input" id="otpBox2" oninput="handleOtpBoxInput(2, event)" onkeydown="handleOtpBoxKeyDown(2, event)">
                                 <input type="text" maxlength="1" class="otp-box-input" id="otpBox3" oninput="handleOtpBoxInput(3, event)" onkeydown="handleOtpBoxKeyDown(3, event)">
                                 <input type="text" maxlength="1" class="otp-box-input" id="otpBox4" oninput="handleOtpBoxInput(4, event)" onkeydown="handleOtpBoxKeyDown(4, event)">
@@ -934,28 +890,54 @@
                         </div>
                     </div>
 
-                    <!-- Step 2: Academic Profile Setup -->
+                    <!-- Step 2: Academic & Custom Profile Setup -->
                     <div id="regStep2" style="display:none;">
                         <div class="auth-form-group">
-                            <label class="auth-label">Full Legal / Preferred Name</label>
+                            <label class="auth-label">Full Name</label>
                             <div class="auth-input-container">
                                 <input type="text" class="auth-input" id="regFullName" placeholder="e.g. Maya Lin" required>
                                 <i class="fa-solid fa-user auth-input-icon"></i>
                             </div>
                         </div>
 
+                        <!-- Custom Unique Username -->
                         <div class="auth-form-group">
                             <label class="auth-label">
-                                <span>Student ID / University ID</span>
-                                <span style="font-size:0.7rem; color:#34D399;"><i class="fa-solid fa-lock"></i> Encrypted & Strictly Private</span>
+                                <span>Choose Your Unique Username</span>
+                                <span style="font-size:0.7rem; color:#818CF8;">Letters, numbers, underscores</span>
                             </label>
                             <div class="auth-input-container">
-                                <input type="text" class="auth-input" id="regStudentId" placeholder="ST-2026-8841" required>
+                                <input type="text" class="auth-input" id="regUsername" placeholder="e.g. maya_lin24" required oninput="checkCustomUsernameAvailability()" autocomplete="off">
+                                <i class="fa-solid fa-at auth-input-icon"></i>
+                            </div>
+                            <small id="usernameStatusMsg" style="font-size:0.75rem; font-weight:600; margin-top:3px;"></small>
+                        </div>
+
+                        <!-- Date of Birth -->
+                        <div class="auth-form-group">
+                            <label class="auth-label">
+                                <span>Date of Birth</span>
+                                <span style="font-size:0.7rem; color:#94A3B8;">Required for campus verification</span>
+                            </label>
+                            <div class="auth-input-container">
+                                <input type="date" class="auth-input" id="regDob" required style="color-scheme: dark;">
+                                <i class="fa-solid fa-cake-candles auth-input-icon"></i>
+                            </div>
+                        </div>
+
+                        <!-- Student ID / University ID -->
+                        <div class="auth-form-group">
+                            <label class="auth-label">
+                                <span>Student ID / Roll Number</span>
+                                <span style="font-size:0.7rem; color:#34D399;"><i class="fa-solid fa-lock"></i> Encrypted & Private</span>
+                            </label>
+                            <div class="auth-input-container">
+                                <input type="text" class="auth-input" id="regStudentId" placeholder="e.g. ST-2026-8841" required>
                                 <i class="fa-solid fa-id-card auth-input-icon"></i>
                             </div>
                             <div class="student-id-privacy-banner">
                                 <i class="fa-solid fa-shield-check text-success"></i>
-                                <span>Your Student ID is verified against university records and will <strong>never</strong> be displayed on your profile.</span>
+                                <span>Your Student ID is stored securely and will <strong>never</strong> be displayed publicly.</span>
                             </div>
                         </div>
 
@@ -1096,7 +1078,75 @@
                         </a>
                     </div>
                 </div>
+            </div>
 
+            <!-- ==================== BOTTOM INFORMATIVE SECTION ==================== -->
+            <div class="auth-bottom-info-section">
+                <div class="info-section-header">
+                    <h2>Why UniGram?</h2>
+                    <p>A verified, safe, and private digital ecosystem built exclusively for our campus</p>
+                </div>
+
+                <div class="info-cards-grid">
+                    <div class="info-feature-card">
+                        <div class="info-icon-box icon-indigo">
+                            <i class="fa-solid fa-comments"></i>
+                        </div>
+                        <div class="info-texts">
+                            <h3>Direct & Group Messaging</h3>
+                            <p>End-to-end encrypted chats designed for study groups, project teams, and campus peers.</p>
+                        </div>
+                    </div>
+
+                    <div class="info-feature-card">
+                        <div class="info-icon-box icon-emerald">
+                            <i class="fa-solid fa-camera-retro"></i>
+                        </div>
+                        <div class="info-texts">
+                            <h3>24-Hour Campus Stories</h3>
+                            <p>Share lab breakthroughs, quad moments, and department stories that expire after 24 hours.</p>
+                        </div>
+                    </div>
+
+                    <div class="info-feature-card">
+                        <div class="info-icon-box icon-amber">
+                            <i class="fa-solid fa-calendar-star"></i>
+                        </div>
+                        <div class="info-texts">
+                            <h3>Campus Events & Clubs</h3>
+                            <p>Discover hackathons, cultural fests, workshops, and guest lectures across all departments.</p>
+                        </div>
+                    </div>
+
+                    <div class="info-feature-card">
+                        <div class="info-icon-box icon-purple">
+                            <i class="fa-solid fa-user-shield"></i>
+                        </div>
+                        <div class="info-texts">
+                            <h3>Verified Campus Members Only</h3>
+                            <p>Strict university email verification ensures zero external spammers, bots, or advertisers.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="auth-trust-banner">
+                    <div class="trust-stat-item">
+                        <i class="fa-solid fa-circle-dot text-success"></i>
+                        <span><strong>400+ Active Students & Faculty</strong></span>
+                    </div>
+                    <div class="trust-stat-item">
+                        <i class="fa-solid fa-shield-halved text-primary"></i>
+                        <span><strong>Student IDs Encrypted</strong> & Private</span>
+                    </div>
+                    <div class="trust-stat-item">
+                        <i class="fa-solid fa-badge-check text-warning"></i>
+                        <span><strong>Official .edu</strong> Domain Verified</span>
+                    </div>
+                </div>
+
+                <div class="auth-bottom-footer">
+                    <span>© 2026 UniGram — University Private Social Network. All rights reserved.</span>
+                </div>
             </div>
         </div>
     </div>
