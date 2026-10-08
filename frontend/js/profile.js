@@ -1,4 +1,4 @@
-// UniGram Student Profile Module
+// UniGram Instagram-Style Profile Module
 
 let viewedProfileUsername = null;
 let viewedProfileData = null;
@@ -23,27 +23,45 @@ function renderProfileHeader(data) {
     const u = data.user;
     const isSelf = data.is_self;
 
-    document.getElementById('profilePageAvatar').src = u.avatar || '/uploads/avatars/default.png';
-    document.getElementById('profileFullName').textContent = u.full_name;
-    document.getElementById('profileUsername').textContent = `@${u.username}`;
-    document.getElementById('profileRoleBadge').textContent = u.role.toUpperCase().replace('_', ' ');
-    document.getElementById('profileAcademicInfo').textContent = `${u.department} • ${u.year} • ${u.course}`;
-    document.getElementById('profileBio').textContent = u.bio || 'No campus bio added yet.';
+    const avatarEl = document.getElementById('profilePageAvatar');
+    if (avatarEl) avatarEl.src = u.avatar || '/uploads/avatars/default.png';
 
-    document.getElementById('profilePostsCount').textContent = data.posts_count;
-    document.getElementById('profileFollowersCount').textContent = data.followers_count;
-    document.getElementById('profileFollowingCount').textContent = data.following_count;
+    const fullNameEl = document.getElementById('profileFullName');
+    if (fullNameEl) fullNameEl.textContent = u.full_name;
+
+    const usernameEl = document.getElementById('profileUsername');
+    if (usernameEl) usernameEl.textContent = `@${u.username}`;
+
+    const roleEl = document.getElementById('profileRoleBadge');
+    if (roleEl) roleEl.textContent = u.role.toUpperCase().replace('_', ' ');
+
+    const academicEl = document.getElementById('profileAcademicInfo');
+    if (academicEl) academicEl.textContent = `${u.department} • ${u.year} • ${u.course}`;
+
+    const bioEl = document.getElementById('profileBio');
+    if (bioEl) bioEl.textContent = u.bio || '🎓 Member of the campus community. Welcome to my profile!';
+
+    const postsCountEl = document.getElementById('profilePostsCount');
+    if (postsCountEl) postsCountEl.textContent = data.posts_count;
+
+    const followersCountEl = document.getElementById('profileFollowersCount');
+    if (followersCountEl) followersCountEl.textContent = data.followers_count;
+
+    const followingCountEl = document.getElementById('profileFollowingCount');
+    if (followingCountEl) followingCountEl.textContent = data.following_count;
 
     // Saved tab only visible to self
     const savedTabBtn = document.getElementById('profileSavedTabBtn');
-    if (savedTabBtn) savedTabBtn.style.display = isSelf ? 'block' : 'none';
+    if (savedTabBtn) savedTabBtn.style.display = isSelf ? 'flex' : 'none';
 
     // Action Buttons
     const actionsContainer = document.getElementById('profileActionButtons');
+    if (!actionsContainer) return;
+
     if (isSelf) {
         actionsContainer.innerHTML = `
             <button class="btn btn-secondary btn-sm" onclick="openEditProfileModal()">
-                <i class="fa-solid fa-pen"></i> Edit Profile
+                <i class="fa-solid fa-pen-to-square"></i> Edit Profile
             </button>
             <button class="btn btn-secondary btn-sm" onclick="openSettingsModal()">
                 <i class="fa-solid fa-gear"></i> Settings
@@ -52,10 +70,10 @@ function renderProfileHeader(data) {
     } else {
         const isFollowing = data.is_following;
         actionsContainer.innerHTML = `
-            <button class="btn ${isFollowing ? 'btn-secondary' : 'btn-primary'} btn-sm" onclick="handleProfileFollowToggle(${u.id})">
-                <i class="fa-solid ${isFollowing ? 'fa-user-check' : 'fa-user-plus'}"></i> ${isFollowing ? 'Following' : 'Follow'}
+            <button class="btn ${isFollowing ? 'btn-secondary' : 'btn-primary'} btn-sm" id="btnProfileFollow" onclick="handleProfileFollowToggle(${u.id}, ${isFollowing ? 'true' : 'false'})">
+                <i class="fa-solid ${isFollowing ? 'fa-user-check' : 'fa-user-plus'}"></i> <span>${isFollowing ? 'Following' : 'Follow'}</span>
             </button>
-            <button class="btn btn-secondary btn-sm" onclick="startChatWithUser(${u.id}, '${u.full_name}')">
+            <button class="btn btn-secondary btn-sm" onclick="startChatWithUser(${u.id}, '${escapeHtml(u.full_name)}')">
                 <i class="fa-solid fa-paper-plane"></i> Message
             </button>
             <button class="icon-btn" onclick="openReportModal('user', ${u.id})" title="Report Profile">
@@ -67,60 +85,116 @@ function renderProfileHeader(data) {
 
 async function switchProfileTab(tab) {
     State.activeProfileTab = tab;
-    document.querySelectorAll('.profile-tab').forEach(b => {
+    document.querySelectorAll('.ig-tab-button').forEach(b => {
         b.classList.toggle('active', b.getAttribute('data-tab') === tab);
     });
 
     const grid = document.getElementById('profilePostsGrid');
-    grid.innerHTML = '<div class="spinner text-center p-4"></div>';
+    if (!grid) return;
+    grid.innerHTML = '<div class="spinner text-center p-4" style="grid-column: 1/-1;"></div>';
 
     try {
         let endpoint = `/posts?tab=user&username=${viewedProfileUsername}`;
         if (tab === 'saved') endpoint = '/posts?tab=saved';
 
         const res = await API.get(endpoint);
-        const posts = res.posts;
+        let posts = res.posts || [];
+
+        if (tab === 'media') {
+            posts = posts.filter(p => p.media && p.media.length > 0);
+        }
 
         if (!posts.length) {
             grid.innerHTML = `
-                <div class="card p-4 text-center" style="grid-column: 1/-1; padding: 40px 20px;">
-                    <i class="fa-solid fa-camera-retro text-muted" style="font-size: 2.5rem; margin-bottom: 10px;"></i>
-                    <h4>No posts in this section</h4>
+                <div class="card p-4 text-center" style="grid-column: 1/-1; padding: 50px 20px; border: 1px dashed var(--border-color); background: transparent;">
+                    <i class="fa-solid fa-camera-retro text-muted" style="font-size: 2.8rem; margin-bottom: 12px;"></i>
+                    <h4 style="font-size:1.1rem; color:var(--text-main);">No posts yet</h4>
+                    <p class="text-muted" style="font-size:0.85rem;">When posts are shared, they will appear here on the campus grid.</p>
                 </div>
             `;
             return;
         }
 
-        if (tab === 'media') {
-            const mediaPosts = posts.filter(p => p.media && p.media.length > 0);
-            grid.innerHTML = `
-                <div class="explore-media-grid" style="grid-column: 1/-1;">
-                    ${mediaPosts.map(p => `
-                        <div class="explore-grid-item" onclick="openPostModal(${p.id})">
-                            <img src="${p.media[0].media_url}" alt="Media">
-                            <div class="explore-item-overlay">
-                                <span><i class="fa-solid fa-heart"></i> ${p.likes_count}</span>
-                                <span><i class="fa-solid fa-comment"></i> ${p.comments_count}</span>
-                            </div>
-                        </div>
-                    `).join('')}
-                </div>
-            `;
-        } else {
-            grid.innerHTML = posts.map(p => renderPostCardHtml(p)).join('');
-        }
+        // Render 3-Column Instagram Square Tiles
+        grid.innerHTML = posts.map(p => renderInstagramPostTile(p)).join('');
     } catch (err) {
-        grid.innerHTML = '<p class="text-danger p-3">Failed to load posts.</p>';
+        grid.innerHTML = '<p class="text-danger p-3" style="grid-column:1/-1;">Failed to load posts.</p>';
     }
 }
 
-async function handleProfileFollowToggle(userId) {
+function renderInstagramPostTile(p) {
+    const hasMedia = p.media && p.media.length > 0;
+    const isVideo = hasMedia && p.media[0].media_type === 'video';
+    const isMulti = hasMedia && p.media.length > 1;
+
+    let mediaContent = '';
+    if (hasMedia) {
+        if (isVideo) {
+            mediaContent = `
+                <video src="${p.media[0].media_url}" class="ig-tile-img"></video>
+                <div class="ig-tile-type-badge"><i class="fa-solid fa-video"></i></div>
+            `;
+        } else {
+            mediaContent = `
+                <img src="${p.media[0].media_url}" alt="Post" class="ig-tile-img" loading="lazy">
+                ${isMulti ? '<div class="ig-tile-type-badge"><i class="fa-solid fa-images"></i></div>' : ''}
+            `;
+        }
+    } else {
+        mediaContent = `
+            <div class="ig-text-post-card">
+                <i class="fa-solid fa-quote-left text-primary" style="font-size:1.4rem; margin-bottom:6px; opacity:0.7;"></i>
+                <p style="overflow:hidden; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical;">
+                    ${escapeHtml(p.caption || 'Campus update')}
+                </p>
+            </div>
+        `;
+    }
+
+    return `
+        <div class="ig-post-tile" onclick="openCommentsModal(${p.id})">
+            ${mediaContent}
+            <div class="ig-tile-overlay">
+                <span><i class="fa-solid fa-heart"></i> ${p.likes_count}</span>
+                <span><i class="fa-solid fa-comment"></i> ${p.comments_count}</span>
+            </div>
+        </div>
+    `;
+}
+
+// Instant Optimistic Follow / Unfollow Toggle
+async function handleProfileFollowToggle(userId, currentlyFollowing) {
+    const btn = document.getElementById('btnProfileFollow');
+    const followersCountEl = document.getElementById('profileFollowersCount');
+    let currentCount = parseInt(followersCountEl ? followersCountEl.textContent : '0') || 0;
+
+    // Optimistic UI update immediately
+    const nextFollowingState = !currentlyFollowing;
+    if (btn) {
+        btn.className = `btn ${nextFollowingState ? 'btn-secondary' : 'btn-primary'} btn-sm`;
+        btn.innerHTML = `<i class="fa-solid ${nextFollowingState ? 'fa-user-check' : 'fa-user-plus'}"></i> <span>${nextFollowingState ? 'Following' : 'Follow'}</span>`;
+        btn.setAttribute('onclick', `handleProfileFollowToggle(${userId}, ${nextFollowingState ? 'true' : 'false'})`);
+    }
+
+    if (followersCountEl) {
+        followersCountEl.textContent = Math.max(0, currentCount + (nextFollowingState ? 1 : -1));
+    }
+
     try {
         const res = await API.post(`/users/${userId}/follow`, {});
-        showToast(res.following ? 'You are now following this student.' : 'Unfollowed.', 'info');
-        await loadUserProfile(viewedProfileUsername);
+        showToast(res.message || (res.following ? 'Following student' : 'Unfollowed'), 'info');
+        if (res.followers_count !== undefined && followersCountEl) {
+            followersCountEl.textContent = res.followers_count;
+        }
     } catch (err) {
+        // Revert on error
         showToast(err.message, 'error');
+        if (btn) {
+            btn.className = `btn ${currentlyFollowing ? 'btn-secondary' : 'btn-primary'} btn-sm`;
+            btn.innerHTML = `<i class="fa-solid ${currentlyFollowing ? 'fa-user-check' : 'fa-user-plus'}"></i> <span>${currentlyFollowing ? 'Following' : 'Follow'}</span>`;
+            btn.setAttribute('onclick', `handleProfileFollowToggle(${userId}, ${currentlyFollowing ? 'true' : 'false'})`);
+        }
+        if (followersCountEl) followersCountEl.textContent = currentCount;
     }
 }
 
