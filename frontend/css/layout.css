@@ -290,40 +290,20 @@
     display: block;
 }
 
-/* Feed 2-Column Grid */
+/* Instagram-Style Centered Feed Layout */
 .feed-layout {
-    display: grid;
-    grid-template-columns: 1fr 340px;
-    gap: 28px;
-    align-items: start;
+    display: flex;
+    flex-direction: column;
+    max-width: 630px;
+    margin: 0 auto;
+    width: 100%;
 }
 
 .feed-main-col {
     display: flex;
     flex-direction: column;
     gap: 20px;
-}
-
-.feed-right-col {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    position: sticky;
-    top: 24px;
-}
-
-/* Mobile Topbar & Bottombar Navigation */
-.mobile-only {
-    display: none;
-}
-
-@media (max-width: 1024px) {
-    .feed-layout {
-        grid-template-columns: 1fr;
-    }
-    .feed-right-col {
-        display: none !important;
-    }
+    width: 100%;
 }
 
 @media (max-width: 768px) {
