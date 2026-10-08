@@ -35,8 +35,14 @@ function updateThemeIcons(theme) {
 // Authentication Check
 async function checkAuthentication() {
     const token = API.getToken();
+    const hash = window.location.hash.toLowerCase();
     if (!token) {
         openModal('authModal');
+        if (hash === '#signup' || hash === '#register') {
+            switchAuthTab('register');
+        } else {
+            switchAuthTab('login');
+        }
         return;
     }
 
@@ -47,6 +53,11 @@ async function checkAuthentication() {
     } catch (err) {
         API.setToken(null);
         openModal('authModal');
+        if (hash === '#signup' || hash === '#register') {
+            switchAuthTab('register');
+        } else {
+            switchAuthTab('login');
+        }
     }
 }
 
