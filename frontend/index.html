@@ -803,9 +803,9 @@
                 <!-- 1. SIGN IN FORM -->
                 <form id="loginForm" onsubmit="handleLoginSubmit(event)">
                     <div class="auth-form-group">
-                        <label class="auth-label">University Email or Username</label>
+                        <label class="auth-label">Email Address or Username</label>
                         <div class="auth-input-container">
-                            <input type="text" class="auth-input" id="loginInput" placeholder="alex.chen@student.university.edu or username" required autocomplete="username">
+                            <input type="text" class="auth-input" id="loginInput" placeholder="yourname@gmail.com or username" required autocomplete="username">
                             <i class="fa-solid fa-envelope auth-input-icon"></i>
                         </div>
                     </div>
@@ -853,15 +853,15 @@
                         <div class="step-bubble" id="stepBubble3">3</div>
                     </div>
 
-                    <!-- Step 1: University Email Domain Verification -->
+                    <!-- Step 1: Email Verification -->
                     <div id="regStep1">
                         <div class="auth-form-group">
                             <label class="auth-label">
-                                <span>University Email Address</span>
-                                <span class="badge badge-verified" style="font-size:0.68rem;">Verified Domains Only</span>
+                                <span>Email Address</span>
+                                <span class="badge badge-verified" style="font-size:0.68rem;">Gmail, Outlook, Any Valid Email</span>
                             </label>
                             <div class="auth-input-container">
-                                <input type="email" class="auth-input" id="regEmail" placeholder="yourname@student.university.edu" required oninput="checkDomainLive()" autocomplete="email">
+                                <input type="email" class="auth-input" id="regEmail" placeholder="yourname@gmail.com" required oninput="checkDomainLive()" autocomplete="email">
                                 <i class="fa-solid fa-envelope auth-input-icon"></i>
                             </div>
                             <small class="domain-status-msg" id="domainStatusMsg" style="margin-top:4px; font-weight:600;"></small>
@@ -1059,15 +1059,15 @@
                 <!-- 3. INLINE FORGOT PASSWORD VIEW -->
                 <div id="forgotPasswordView" style="display:none;">
                     <div style="margin-bottom:18px;">
-                        <h3 style="font-size:1.25rem; color:#FFFFFF; margin-bottom:4px;"><i class="fa-solid fa-key text-warning"></i> Reset Campus Password</h3>
-                        <p style="font-size:0.84rem; color:#94A3B8;">Enter your registered university email to receive a password reset code.</p>
+                        <h3 style="font-size:1.25rem; color:#FFFFFF; margin-bottom:4px;"><i class="fa-solid fa-key text-warning"></i> Reset Password</h3>
+                        <p style="font-size:0.84rem; color:#94A3B8;">Enter your registered email address to receive a password reset code.</p>
                     </div>
 
                     <div id="forgotStep1">
                         <div class="auth-form-group">
-                            <label class="auth-label">University Email</label>
+                            <label class="auth-label">Email Address</label>
                             <div class="auth-input-container">
-                                <input type="email" class="auth-input" id="forgotEmail" placeholder="yourname@student.university.edu" required>
+                                <input type="email" class="auth-input" id="forgotEmail" placeholder="yourname@gmail.com" required>
                                 <i class="fa-solid fa-envelope auth-input-icon"></i>
                             </div>
                         </div>
