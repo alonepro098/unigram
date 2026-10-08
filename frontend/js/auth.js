@@ -174,7 +174,7 @@ function goToRegStep(step) {
     if (line2) line2.classList.toggle('active', step > 2);
 }
 
-// Live University Domain Check
+// Live Email Format & Domain Check
 async function checkDomainLive() {
     const email = document.getElementById('regEmail').value.trim();
     const statusMsg = document.getElementById('domainStatusMsg');
@@ -193,7 +193,7 @@ async function checkDomainLive() {
             statusMsg.style.color = '#EF4444';
         }
     } catch (err) {
-        statusMsg.textContent = 'Error validating university domain.';
+        statusMsg.textContent = 'Error validating email address.';
         statusMsg.style.color = '#EF4444';
     }
 }
@@ -202,13 +202,13 @@ async function checkDomainLive() {
 async function requestVerificationOtp() {
     const email = document.getElementById('regEmail').value.trim();
     if (!email) {
-        showToast('Please enter your university email address.', 'error');
+        showToast('Please enter your email address.', 'error');
         return;
     }
 
     const btn = document.getElementById('btnRequestOtp');
     btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying University Domain...';
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying Email Address...';
 
     try {
         const res = await API.post('/auth/send-otp', { email });
