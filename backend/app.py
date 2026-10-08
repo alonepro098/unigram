@@ -50,6 +50,7 @@ class SendOTPRequest(BaseModel):
 
 class RegisterRequest(BaseModel):
     full_name: str
+    username: Optional[str] = ""
     email: str
     student_id: str
     password: str
@@ -226,6 +227,21 @@ def send_otp(data: SendOTPRequest):
         "demo_otp": otp
     }
 
+@app.get("/api/auth/check-username")
+def check_username(username: str = Query("")):
+    u = username.strip().lower()
+    if not u or len(u) < 3:
+        return {"available": False, "message": "Username must be at least 3 characters."}
+    if not re.match(r'^[a-zA-Z0-9_]+$', u):
+        return {"available": False, "message": "Username can only contain letters, numbers, and underscores."}
+    
+    conn = get_db_connection()
+    exist = conn.execute("SELECT id FROM users WHERE LOWER(username) = ?", (u,)).fetchone()
+    conn.close()
+    if exist:
+        return {"available": False, "message": f"@{u} is already taken."}
+    return {"available": True, "message": f"@{u} is available!"}
+
 @app.post("/api/auth/register")
 def register(data: RegisterRequest):
     email = data.email.strip().lower()
@@ -252,22 +268,33 @@ def register(data: RegisterRequest):
         conn.close()
         raise HTTPException(status_code=400, detail="Invalid or expired verification code.")
 
-    # Check existing user
-    exist = conn.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone()
-    if exist:
+    # Check existing email
+    exist_email = conn.execute("SELECT id FROM users WHERE LOWER(email) = ?", (email,)).fetchone()
+    if exist_email:
         conn.close()
         raise HTTPException(status_code=400, detail="An account with this university email already exists.")
 
-    # Generate unique username from name
-    base_username = re.sub(r'[^a-zA-Z0-9_]', '', data.full_name.lower().replace(" ", "_"))
-    if not base_username:
-        base_username = email.split("@")[0].replace(".", "_")
-    
-    username = base_username
-    counter = 1
-    while conn.execute("SELECT id FROM users WHERE username = ?", (username,)).fetchone():
-        username = f"{base_username}_{counter}"
-        counter += 1
+    # Handle custom username or fallback
+    custom_u = (data.username or "").strip().lower()
+    if custom_u:
+        if len(custom_u) < 3 or not re.match(r'^[a-zA-Z0-9_]+$', custom_u):
+            conn.close()
+            raise HTTPException(status_code=400, detail="Username must be 3-30 characters with letters, numbers, or underscores only.")
+        exist_u = conn.execute("SELECT id FROM users WHERE LOWER(username) = ?", (custom_u,)).fetchone()
+        if exist_u:
+            conn.close()
+            raise HTTPException(status_code=400, detail=f"The username @{custom_u} is already taken. Please choose another username.")
+        username = custom_u
+    else:
+        base_username = re.sub(r'[^a-zA-Z0-9_]', '', data.full_name.lower().replace(" ", "_"))
+        if not base_username:
+            base_username = email.split("@")[0].replace(".", "_")
+        
+        username = base_username
+        counter = 1
+        while conn.execute("SELECT id FROM users WHERE username = ?", (username,)).fetchone():
+            username = f"{base_username}_{counter}"
+            counter += 1
 
     pwd_hash = hash_password(data.password)
 
@@ -278,7 +305,7 @@ def register(data: RegisterRequest):
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'student', 1)
     """, (
         email, username, data.full_name.strip(), pwd_hash, data.student_id.strip(),
-        data.dob, data.department.strip(), data.course.strip(), data.year.strip(),
+        data.dob.strip() if data.dob else "", data.department.strip(), data.course.strip(), data.year.strip(),
         data.avatar or "/uploads/avatars/default.png"
     ))
     new_user_id = conn.execute("SELECT last_insert_rowid() as id").fetchone()["id"]
