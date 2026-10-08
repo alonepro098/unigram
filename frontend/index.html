@@ -768,13 +768,13 @@
 
             <!-- ==================== TOP AUTH CARD ==================== -->
             <div class="auth-main-card">
-                <!-- Mode Switcher Tabs (Sign In vs Join Campus) -->
+                <!-- Mode Switcher Tabs (Sign In vs Sign Up) -->
                 <div class="auth-mode-switcher" id="authModeSwitcher">
                     <button type="button" class="auth-mode-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">
                         <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In
                     </button>
                     <button type="button" class="auth-mode-btn" id="tabRegisterBtn" onclick="switchAuthTab('register')">
-                        <i class="fa-solid fa-user-plus"></i> Join Campus
+                        <i class="fa-solid fa-user-plus"></i> Sign Up
                     </button>
                 </div>
 
@@ -832,6 +832,14 @@
                         <span>Sign In to UniGram</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </button>
+
+                    <!-- Direct Link to Sign Up -->
+                    <div style="text-align:center; margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.08); font-size:0.86rem; color:#94A3B8;">
+                        Don't have an account? 
+                        <a href="javascript:void(0)" onclick="switchAuthTab('register')" style="color:#818CF8; font-weight:700; text-decoration:underline; margin-left:4px;">
+                            <i class="fa-solid fa-user-plus"></i> Sign Up / Create Account
+                        </a>
+                    </div>
                 </form>
 
                 <!-- 2. REALISTIC MULTI-STEP REGISTRATION FORM -->
@@ -887,6 +895,14 @@
                                 <span>Continue to Profile Setup</span>
                                 <i class="fa-solid fa-arrow-right"></i>
                             </button>
+                        </div>
+
+                        <!-- Switch to Login -->
+                        <div style="text-align:center; margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.08); font-size:0.86rem; color:#94A3B8;">
+                            Already have an account? 
+                            <a href="javascript:void(0)" onclick="switchAuthTab('login')" style="color:#818CF8; font-weight:700; text-decoration:underline; margin-left:4px;">
+                                <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In here
+                            </a>
                         </div>
                     </div>
 
@@ -1028,6 +1044,14 @@
                                 <i class="fa-solid fa-circle-check"></i>
                                 <span>Complete Verified Registration</span>
                             </button>
+                        </div>
+
+                        <!-- Switch to Login -->
+                        <div style="text-align:center; margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.08); font-size:0.86rem; color:#94A3B8;">
+                            Already have an account? 
+                            <a href="javascript:void(0)" onclick="switchAuthTab('login')" style="color:#818CF8; font-weight:700; text-decoration:underline; margin-left:4px;">
+                                <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In here
+                            </a>
                         </div>
                     </div>
                 </form>
