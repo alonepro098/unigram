@@ -222,77 +222,7 @@
                         <div class="feed-loader" id="feedLoader" style="display:none;">
                             <div class="spinner"></div>
                             <span>Loading more campus stories...</span>
-                        </div>
                     </div>
-
-                    <!-- Right Side Widgets (Desktop) -->
-                    <aside class="feed-right-col desktop-only">
-                        <!-- Official Campus Announcement Pin -->
-                        <div class="widget-card card announcement-widget" id="announcementWidget">
-                            <div class="widget-header">
-                                <div class="widget-title">
-                                    <i class="fa-solid fa-bullhorn text-warning"></i>
-                                    <span>Campus Notice Board</span>
-                                </div>
-                                <span class="badge badge-verified">Official</span>
-                            </div>
-                            <div class="widget-body" id="announcementWidgetBody">
-                                <p class="notice-title">Spring Midterms & 24/7 Library Hours</p>
-                                <p class="notice-desc">All campus libraries are open 24/7 with complimentary coffee stations.</p>
-                                <span class="notice-time">From Dean of Student Affairs</span>
-                            </div>
-                        </div>
-
-                        <!-- Upcoming Events Widget -->
-                        <div class="widget-card card">
-                            <div class="widget-header">
-                                <div class="widget-title">
-                                    <i class="fa-solid fa-calendar-star text-primary"></i>
-                                    <span>Upcoming Events</span>
-                                </div>
-                                <a href="#events" onclick="navigateTo('events')" class="widget-link">See all</a>
-                            </div>
-                            <div class="widget-list" id="widgetEventsList">
-                                <!-- Populated dynamically -->
-                            </div>
-                        </div>
-
-                        <!-- Suggested Classmates -->
-                        <div class="widget-card card">
-                            <div class="widget-header">
-                                <div class="widget-title">
-                                    <i class="fa-solid fa-user-plus text-success"></i>
-                                    <span>Suggested Students</span>
-                                </div>
-                            </div>
-                            <div class="widget-list" id="widgetSuggestedList">
-                                <!-- Populated dynamically -->
-                            </div>
-                        </div>
-
-                        <!-- Trending Campus Hashtags -->
-                        <div class="widget-card card">
-                            <div class="widget-header">
-                                <div class="widget-title">
-                                    <i class="fa-solid fa-arrow-trend-up text-accent"></i>
-                                    <span>Campus Trends</span>
-                                </div>
-                            </div>
-                            <div class="trending-tags-wrap" id="widgetTrendingTags">
-                                <!-- Populated dynamically -->
-                            </div>
-                        </div>
-
-                        <!-- University Footer Info -->
-                        <div class="sidebar-info-footer">
-                            <span>UniGram © 2026 • Private University Social Network</span>
-                            <div class="footer-links">
-                                <a href="#" onclick="openSettingsModal()">Privacy Policy</a> •
-                                <a href="#" onclick="openSettingsModal()">Student Guidelines</a> •
-                                <a href="#" onclick="openReportModal('other', 0)">Report Issue</a>
-                            </div>
-                        </div>
-                    </aside>
                 </div>
             </section>
 
@@ -463,67 +393,113 @@
                 </div>
             </section>
 
-            <!-- 7. USER PROFILE VIEW -->
+            <!-- 7. INSTAGRAM-STYLE REALISTIC USER PROFILE VIEW -->
             <section id="view-profile" class="app-view">
-                <div class="profile-container">
-                    <!-- Profile Header Card -->
-                    <div class="profile-header-card card" id="profileHeaderCard">
-                        <div class="profile-banner" id="profileBanner"></div>
-                        <div class="profile-info-row">
-                            <div class="profile-avatar-wrap">
-                                <img src="/uploads/avatars/default.png" alt="Profile" class="profile-avatar-lg" id="profilePageAvatar">
-                                <span class="profile-badge-role" id="profileRoleBadge">Student</span>
-                            </div>
-                            <div class="profile-action-btns" id="profileActionButtons">
-                                <!-- Dynamically Edit Profile or Follow / Message buttons -->
-                            </div>
-                        </div>
-                        
-                        <div class="profile-details">
-                            <div class="profile-name-row">
-                                <h2 id="profileFullName">Student Name</h2>
-                                <span class="verified-icon" id="profileVerifiedIcon" title="Verified University Student"><i class="fa-solid fa-circle-check"></i></span>
-                            </div>
-                            <span class="profile-username" id="profileUsername">@username</span>
-                            <div class="profile-academic-pill" id="profileAcademicPill">
-                                <i class="fa-solid fa-graduation-cap"></i>
-                                <span id="profileAcademicInfo">Computer Science • 3rd Year</span>
-                            </div>
-                            <p class="profile-bio" id="profileBio">Bio goes here...</p>
-                            
-                            <div class="profile-stats-row">
-                                <div class="stat-box">
-                                    <strong id="profilePostsCount">0</strong>
-                                    <span>Posts</span>
-                                </div>
-                                <div class="stat-box clickable" onclick="openFollowersModal('followers')">
-                                    <strong id="profileFollowersCount">0</strong>
-                                    <span>Followers</span>
-                                </div>
-                                <div class="stat-box clickable" onclick="openFollowersModal('following')">
-                                    <strong id="profileFollowingCount">0</strong>
-                                    <span>Following</span>
-                                </div>
+                <div class="ig-profile-wrapper">
+                    <!-- Top Profile Header -->
+                    <header class="ig-profile-header">
+                        <!-- Left: Big Story Avatar -->
+                        <div class="ig-avatar-section">
+                            <div class="ig-avatar-ring">
+                                <img src="/uploads/avatars/default.png" alt="Profile" class="ig-avatar-img" id="profilePageAvatar">
                             </div>
                         </div>
 
-                        <!-- Profile Sub-Tabs -->
-                        <div class="profile-tabs">
-                            <button class="profile-tab active" data-tab="posts" onclick="switchProfileTab('posts')">
-                                <i class="fa-solid fa-table-cells"></i> Posts
-                            </button>
-                            <button class="profile-tab" data-tab="media" onclick="switchProfileTab('media')">
-                                <i class="fa-solid fa-photo-film"></i> Media
-                            </button>
-                            <button class="profile-tab" data-tab="saved" id="profileSavedTabBtn" onclick="switchProfileTab('saved')">
-                                <i class="fa-solid fa-bookmark"></i> Saved
-                            </button>
+                        <!-- Right: Details, Actions & Stats -->
+                        <div class="ig-info-section">
+                            <!-- Top Row: Username & Actions -->
+                            <div class="ig-user-header-row">
+                                <div class="ig-username-badge-wrap">
+                                    <h2 class="ig-profile-username" id="profileUsername">@username</h2>
+                                    <span class="ig-verified-icon" id="profileVerifiedIcon" title="Verified Campus Member">
+                                        <i class="fa-solid fa-circle-check"></i>
+                                    </span>
+                                </div>
+                                <div class="ig-profile-actions" id="profileActionButtons">
+                                    <!-- Populated dynamically (Edit Profile / Follow / Message / Settings) -->
+                                </div>
+                            </div>
+
+                            <!-- Middle Row: Stats (Posts, Followers, Following) -->
+                            <ul class="ig-stats-counter-list">
+                                <li>
+                                    <span class="stat-num" id="profilePostsCount">0</span>
+                                    <span class="stat-lbl">posts</span>
+                                </li>
+                                <li class="clickable" onclick="openFollowersModal('followers')">
+                                    <span class="stat-num" id="profileFollowersCount">0</span>
+                                    <span class="stat-lbl">followers</span>
+                                </li>
+                                <li class="clickable" onclick="openFollowersModal('following')">
+                                    <span class="stat-num" id="profileFollowingCount">0</span>
+                                    <span class="stat-lbl">following</span>
+                                </li>
+                            </ul>
+
+                            <!-- Bottom Row: Bio & Academic Credentials -->
+                            <div class="ig-bio-block">
+                                <div class="ig-fullname-row">
+                                    <h3 class="ig-profile-fullname" id="profileFullName">Student Name</h3>
+                                    <span class="ig-role-tag" id="profileRoleBadge">STUDENT</span>
+                                </div>
+                                <div class="ig-academic-info-pill" id="profileAcademicPill">
+                                    <i class="fa-solid fa-graduation-cap"></i>
+                                    <span id="profileAcademicInfo">Computer Science • 3rd Year • B.S.</span>
+                                </div>
+                                <div class="ig-bio-description" id="profileBio">
+                                    Welcome to my campus profile!
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    <!-- Story Highlights Tray -->
+                    <div class="ig-highlights-container">
+                        <div class="ig-highlight-item" onclick="showToast('Campus quad moments', 'info')">
+                            <div class="ig-highlight-circle">
+                                <i class="fa-solid fa-graduation-cap"></i>
+                            </div>
+                            <span class="ig-highlight-label">Campus</span>
+                        </div>
+                        <div class="ig-highlight-item" onclick="showToast('Research labs & projects', 'info')">
+                            <div class="ig-highlight-circle">
+                                <i class="fa-solid fa-flask"></i>
+                            </div>
+                            <span class="ig-highlight-label">Labs</span>
+                        </div>
+                        <div class="ig-highlight-item" onclick="showToast('Hackathons & competitions', 'info')">
+                            <div class="ig-highlight-circle">
+                                <i class="fa-solid fa-laptop-code"></i>
+                            </div>
+                            <span class="ig-highlight-label">Hackathons</span>
+                        </div>
+                        <div class="ig-highlight-item" onclick="showToast('Campus clubs & fest', 'info')">
+                            <div class="ig-highlight-circle">
+                                <i class="fa-solid fa-masks-theater"></i>
+                            </div>
+                            <span class="ig-highlight-label">Events</span>
                         </div>
                     </div>
 
-                    <!-- Profile Content Grid / Stream -->
-                    <div class="profile-grid" id="profilePostsGrid">
-                        <!-- Loaded dynamically -->
+                    <!-- Instagram Tabs Divider & Navigation -->
+                    <div class="ig-profile-tabs-bar">
+                        <button class="ig-tab-button active" data-tab="posts" onclick="switchProfileTab('posts')">
+                            <i class="fa-solid fa-table-cells"></i>
+                            <span>POSTS</span>
+                        </button>
+                        <button class="ig-tab-button" data-tab="media" onclick="switchProfileTab('media')">
+                            <i class="fa-solid fa-film"></i>
+                            <span>REELS / MEDIA</span>
+                        </button>
+                        <button class="ig-tab-button" data-tab="saved" id="profileSavedTabBtn" onclick="switchProfileTab('saved')">
+                            <i class="fa-regular fa-bookmark"></i>
+                            <span>SAVED</span>
+                        </button>
+                    </div>
+
+                    <!-- Instagram 3-Column Square Posts Grid -->
+                    <div class="ig-posts-matrix" id="profilePostsGrid">
+                        <!-- Populated dynamically as 3-column square grid tiles -->
                     </div>
                 </div>
             </section>
