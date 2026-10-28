@@ -168,16 +168,28 @@ def check_email_domain(email: str) -> tuple[bool, Optional[str]]:
     return True, "Valid Email"
 
 # Helper: Create Notification
-def create_notification(user_id: int, actor_id: int, ntype: str, entity_type: str, entity_id: int, message: str):
+def create_notification(user_id: int, actor_id: int, ntype: str, entity_type: str, entity_id: int, message: str, conn=None):
     if user_id == actor_id:
         return
-    conn = get_db_connection()
-    conn.execute("""
-        INSERT INTO notifications (user_id, actor_id, type, entity_type, entity_id, message)
-        VALUES (?, ?, ?, ?, ?, ?)
-    """, (user_id, actor_id, ntype, entity_type, entity_id, message))
-    conn.commit()
-    conn.close()
+    should_close = False
+    if conn is None:
+        conn = get_db_connection()
+        should_close = True
+    try:
+        conn.execute("""
+            INSERT INTO notifications (user_id, actor_id, type, entity_type, entity_id, message)
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, (user_id, actor_id, ntype, entity_type, entity_id, message))
+        if should_close:
+            conn.commit()
+    except Exception as e:
+        print("Notification creation error (ignored):", e)
+    finally:
+        if should_close:
+            try:
+                conn.close()
+            except Exception:
+                pass
 
 # -------------------------------------------------------------
 # 1. AUTHENTICATION & REGISTRATION ENDPOINTS
@@ -1116,7 +1128,16 @@ def send_message(data: SendMessageRequest, current_user: dict = Depends(get_curr
 
     # If recipient_id specified, find or create 1-on-1 conversation
     if not cid and data.recipient_id:
-        rid = data.recipient_id
+        try:
+            rid = int(data.recipient_id)
+        except (ValueError, TypeError):
+            conn.close()
+            raise HTTPException(status_code=400, detail="Invalid recipient ID.")
+
+        if rid == uid:
+            conn.close()
+            raise HTTPException(status_code=400, detail="You cannot message yourself.")
+
         # Check if conversation already exists between these 2 users
         existing = conn.execute("""
             SELECT c.id FROM conversations c
@@ -1132,24 +1153,49 @@ def send_message(data: SendMessageRequest, current_user: dict = Depends(get_curr
             cid = conn.execute("SELECT last_insert_rowid() as id").fetchone()["id"]
             conn.execute("INSERT INTO conversation_members (conversation_id, user_id) VALUES (?, ?)", (cid, uid))
             conn.execute("INSERT INTO conversation_members (conversation_id, user_id) VALUES (?, ?)", (cid, rid))
+            conn.commit()
 
     if not cid:
         conn.close()
         raise HTTPException(status_code=400, detail="Conversation or recipient required.")
 
+    # Verify conversation exists
+    conv_check = conn.execute("SELECT id FROM conversations WHERE id = ?", (cid,)).fetchone()
+    if not conv_check:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Conversation not found.")
+
+    # Ensure sender is a member of this conversation
+    is_mem = conn.execute("SELECT id FROM conversation_members WHERE conversation_id = ? AND user_id = ?", (cid, uid)).fetchone()
+    if not is_mem:
+        conn.execute("INSERT OR IGNORE INTO conversation_members (conversation_id, user_id) VALUES (?, ?)", (cid, uid))
+
+    content_str = (data.content or "").strip()
+    media_url_str = (data.media_url or "").strip()
+    media_type_str = (data.media_type or "").strip()
+
+    # If no message content or media provided, just return conversation_id (e.g. opening a chat)
+    if not content_str and not media_url_str:
+        conn.commit()
+        conn.close()
+        return {"success": True, "conversation_id": cid, "message_id": None}
+
     conn.execute("""
         INSERT INTO messages (conversation_id, sender_id, content, media_url, media_type)
         VALUES (?, ?, ?, ?, ?)
-    """, (cid, uid, data.content.strip() if data.content else "", data.media_url or "", data.media_type or ""))
+    """, (cid, uid, content_str, media_url_str, media_type_str))
 
     msg_id = conn.execute("SELECT last_insert_rowid() as id").fetchone()["id"]
     conn.execute("UPDATE conversations SET updated_at = CURRENT_TIMESTAMP WHERE id = ?", (cid,))
     conn.execute("UPDATE conversation_members SET last_read_message_id = ? WHERE conversation_id = ? AND user_id = ?", (msg_id, cid, uid))
 
-    # Notify other members
+    # Notify other members using same open connection
     members = conn.execute("SELECT user_id FROM conversation_members WHERE conversation_id = ? AND user_id != ?", (cid, uid)).fetchall()
     for m in members:
-        create_notification(m["user_id"], uid, "message", "conversation", cid, f"New message from {current_user['full_name']}")
+        try:
+            create_notification(m["user_id"], uid, "message", "conversation", cid, f"New message from {current_user['full_name']}", conn=conn)
+        except Exception:
+            pass
 
     conn.commit()
     conn.close()

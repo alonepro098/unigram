@@ -136,6 +136,11 @@ async function sendChatMessage() {
     const content = input.value.trim();
     if (!content && !selectedChatMedia) return;
 
+    if (!currentActiveConversationId && !currentActiveChatUserId) {
+        showToast('Please select a conversation first.', 'error');
+        return;
+    }
+
     try {
         let mediaUrl = '';
         let mediaType = '';
@@ -148,13 +153,17 @@ async function sendChatMessage() {
 
         const payload = {
             conversation_id: currentActiveConversationId,
+            recipient_id: currentActiveChatUserId,
             content,
             media_url: mediaUrl,
             media_type: mediaType
         };
 
         input.value = '';
-        await API.post('/messages/send', payload);
+        const res = await API.post('/messages/send', payload);
+        if (res.conversation_id && !currentActiveConversationId) {
+            currentActiveConversationId = res.conversation_id;
+        }
         await loadActiveChatMessages(currentActiveConversationId);
         await loadConversationsList();
     } catch (err) {
@@ -182,13 +191,15 @@ function handleChatFileUpload(e) {
 // Start chat from profile or new chat dialog
 async function startChatWithUser(userId, userName) {
     try {
+        currentActiveChatUserId = userId;
         const res = await API.post('/messages/send', {
-            recipient_id: userId,
-            content: '👋 Hi!'
+            recipient_id: userId
         });
         navigateTo('messages');
         await loadConversationsList();
-        await selectConversation(res.conversation_id);
+        if (res.conversation_id) {
+            await selectConversation(res.conversation_id);
+        }
     } catch (err) {
         showToast(err.message, 'error');
     }
