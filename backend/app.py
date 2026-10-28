@@ -472,6 +472,28 @@ async def upload_file(
         "filename": filename
     }
 
+@app.get("/uploads/{folder}/{filename}")
+def serve_upload(folder: str, filename: str):
+    valid_folders = ["avatars", "posts", "stories", "events", "clubs", "messages"]
+    if folder not in valid_folders:
+        raise HTTPException(status_code=404, detail="Folder not found")
+    
+    file_path = UPLOADS_DIR / folder / filename
+    if not file_path.exists():
+        file_path = FRONTEND_DIR / "uploads" / folder / filename
+
+    if not file_path.exists():
+        if folder == "avatars":
+            fallback = UPLOADS_DIR / "avatars" / "default.png"
+            if fallback.exists():
+                return FileResponse(fallback)
+            fallback_f = FRONTEND_DIR / "uploads" / "avatars" / "default.png"
+            if fallback_f.exists():
+                return FileResponse(fallback_f)
+        raise HTTPException(status_code=404, detail="File not found")
+
+    return FileResponse(file_path)
+
 # -------------------------------------------------------------
 # 3. USER PROFILES & SOCIAL GRAPH
 # -------------------------------------------------------------

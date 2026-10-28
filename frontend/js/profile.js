@@ -24,7 +24,17 @@ function renderProfileHeader(data) {
     const isSelf = data.is_self;
 
     const avatarEl = document.getElementById('profilePageAvatar');
-    if (avatarEl) avatarEl.src = u.avatar || '/uploads/avatars/default.png';
+    if (avatarEl) {
+        avatarEl.src = u.avatar || '/uploads/avatars/default.png';
+        if (isSelf) {
+            avatarEl.style.cursor = 'pointer';
+            avatarEl.title = 'Click to edit profile & photo';
+            avatarEl.onclick = () => openEditProfileModal();
+        } else {
+            avatarEl.style.cursor = 'default';
+            avatarEl.onclick = null;
+        }
+    }
 
     const fullNameEl = document.getElementById('profileFullName');
     if (fullNameEl) fullNameEl.textContent = u.full_name;
@@ -211,6 +221,8 @@ function openEditProfileModal() {
     document.getElementById('editYear').value = u.year || '';
     document.getElementById('editIsPrivate').value = u.is_private ? '1' : '0';
     document.getElementById('editProfileAvatarPreview').src = u.avatar || '/uploads/avatars/default.png';
+    newAvatarFile = null;
+    isAvatarRemoved = false;
 
     openModal('editProfileModal');
 }
@@ -220,11 +232,23 @@ function triggerProfileAvatarSelect() {
 }
 
 let newAvatarFile = null;
+let isAvatarRemoved = false;
+
 function handleProfileAvatarSelect(e) {
     const file = e.target.files[0];
     if (!file) return;
     newAvatarFile = file;
+    isAvatarRemoved = false;
     document.getElementById('editProfileAvatarPreview').src = URL.createObjectURL(file);
+}
+
+function handleRemoveAvatar() {
+    newAvatarFile = null;
+    isAvatarRemoved = true;
+    document.getElementById('editProfileAvatarPreview').src = '/uploads/avatars/default.png';
+    const input = document.getElementById('editProfileAvatarInput');
+    if (input) input.value = '';
+    showToast('Profile photo removed. Default Instagram avatar set.', 'info');
 }
 
 async function handleEditProfileSubmit(e) {
@@ -234,6 +258,8 @@ async function handleEditProfileSubmit(e) {
         if (newAvatarFile) {
             const uploadRes = await API.uploadFile(newAvatarFile, 'avatars');
             avatarUrl = uploadRes.url;
+        } else if (isAvatarRemoved) {
+            avatarUrl = '/uploads/avatars/default.png';
         }
 
         const payload = {

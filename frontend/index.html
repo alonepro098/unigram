@@ -1230,11 +1230,16 @@
                 <button class="modal-close-btn" onclick="closeModal('editProfileModal')"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <form id="editProfileForm" onsubmit="handleEditProfileSubmit(event)">
-                <div class="edit-avatar-row">
-                    <img src="/uploads/avatars/default.png" alt="Avatar" class="avatar-lg" id="editProfileAvatarPreview">
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="triggerProfileAvatarSelect()">
-                        <i class="fa-solid fa-camera"></i> Change Photo
-                    </button>
+                <div class="edit-avatar-row" style="display:flex; align-items:center; gap:16px; margin-bottom:18px;">
+                    <img src="/uploads/avatars/default.png" alt="Avatar" class="avatar-lg" id="editProfileAvatarPreview" style="width:72px; height:72px; border-radius:50%; object-fit:cover;">
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="triggerProfileAvatarSelect()">
+                            <i class="fa-solid fa-camera"></i> Change Photo
+                        </button>
+                        <button type="button" class="btn btn-sm" id="btnRemoveAvatar" onclick="handleRemoveAvatar()" style="background:rgba(239,68,68,0.12); color:#EF4444; border:1px solid rgba(239,68,68,0.25);">
+                            <i class="fa-solid fa-trash-can"></i> Remove Photo
+                        </button>
+                    </div>
                     <input type="file" id="editProfileAvatarInput" accept="image/*" style="display:none;" onchange="handleProfileAvatarSelect(event)">
                 </div>
                 <div class="form-row">
