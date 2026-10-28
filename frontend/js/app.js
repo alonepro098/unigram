@@ -165,13 +165,33 @@ async function loadSuggestedStudentsWidget() {
                         <span class="ig-suggestion-sub">Suggested for you</span>
                     </div>
                 </div>
-                <button class="ig-follow-link-btn" onclick="handleProfileFollowToggle(${u.id}); this.textContent = 'Following'; this.classList.add('following');">
+                <button class="ig-follow-link-btn" onclick="handleWidgetFollowToggle(${u.id}, this)">
                     Follow
                 </button>
             </div>
         `).join('');
     } catch (err) {
         console.error('Error loading suggested users widget:', err);
+    }
+}
+
+async function handleWidgetFollowToggle(userId, btn) {
+    const isCurrentlyFollowing = btn.classList.contains('following');
+    const nextState = !isCurrentlyFollowing;
+    btn.textContent = nextState ? 'Following' : 'Follow';
+    btn.classList.toggle('following', nextState);
+
+    try {
+        const res = await API.post(`/users/${userId}/follow`, {});
+        const isFollowing = (res.following === true);
+        btn.textContent = isFollowing ? 'Following' : 'Follow';
+        btn.classList.toggle('following', isFollowing);
+        showToast(res.message || (isFollowing ? 'Following user' : 'Unfollowed'), 'info');
+    } catch (err) {
+        // Revert on error
+        btn.textContent = isCurrentlyFollowing ? 'Following' : 'Follow';
+        btn.classList.toggle('following', isCurrentlyFollowing);
+        showToast(err.message, 'error');
     }
 }
 

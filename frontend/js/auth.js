@@ -16,10 +16,6 @@ function switchAuthTab(tab) {
     // Show demo bar only on login tab
     const demoBar = document.getElementById('authDemoBar');
     if (demoBar) demoBar.style.display = isLogin ? 'block' : 'none';
-
-    if (!isLogin && currentRegStep === 1) {
-        goToRegStep(1);
-    }
 }
 
 // Password Visibility Toggle (Show / Hide Eye)

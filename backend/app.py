@@ -58,6 +58,7 @@ class RegisterRequest(BaseModel):
     dob: Optional[str] = ""
     department: Optional[str] = "Computer Science"
     course: Optional[str] = "B.Tech"
+    year: Optional[str] = "1st Year"
     avatar: Optional[str] = "/uploads/avatars/default.png"
     avatar_url: Optional[str] = None
 
@@ -613,10 +614,10 @@ def toggle_follow(user_id: int, current_user: dict = Depends(get_current_user)):
     else:
         status_val = "pending" if target_user["is_private"] else "accepted"
         conn.execute("INSERT INTO follows (follower_id, following_id, status) VALUES (?, ?, ?)", (current_user["id"], user_id, status_val))
-        conn.commit()
 
         msg = f"{current_user['full_name']} sent you a follow request." if status_val == "pending" else f"{current_user['full_name']} started following you."
-        create_notification(user_id, current_user["id"], "follow", "user", current_user["id"], msg)
+        create_notification(user_id, current_user["id"], "follow", "user", current_user["id"], msg, conn=conn)
+        conn.commit()
 
         f_count = conn.execute("SELECT COUNT(*) as c FROM follows WHERE following_id = ? AND status = 'accepted'", (user_id,)).fetchone()["c"]
         conn.close()
@@ -776,7 +777,7 @@ def create_post(data: CreatePostRequest, current_user: dict = Depends(get_curren
     for m_user in set(mentions):
         target = conn.execute("SELECT id FROM users WHERE LOWER(username) = ?", (m_user.lower(),)).fetchone()
         if target and target["id"] != user_id:
-            create_notification(target["id"], user_id, "mention", "post", post_id, f"{current_user['full_name']} mentioned you in a post.")
+            create_notification(target["id"], user_id, "mention", "post", post_id, f"{current_user['full_name']} mentioned you in a post.", conn=conn)
 
     conn.commit()
     conn.close()
@@ -822,9 +823,9 @@ def toggle_like(post_id: int, current_user: dict = Depends(get_current_user)):
         liked = False
     else:
         conn.execute("INSERT INTO likes (user_id, post_id) VALUES (?, ?)", (current_user["id"], post_id))
-        conn.commit()
         liked = True
-        create_notification(post["user_id"], current_user["id"], "like", "post", post_id, f"{current_user['full_name']} liked your post.")
+        create_notification(post["user_id"], current_user["id"], "like", "post", post_id, f"{current_user['full_name']} liked your post.", conn=conn)
+        conn.commit()
 
     count = conn.execute("SELECT COUNT(*) as cnt FROM likes WHERE post_id = ?", (post_id,)).fetchone()["cnt"]
     conn.close()
@@ -896,18 +897,17 @@ def add_comment(post_id: int, data: CreateCommentRequest, current_user: dict = D
     """, (current_user["id"], post_id, data.parent_id, data.content.strip()))
     
     cid = conn.execute("SELECT last_insert_rowid() as id").fetchone()["id"]
-    conn.commit()
-    conn.close()
 
     # Notification
     if data.parent_id:
-        conn_p = get_db_connection()
-        parent = conn_p.execute("SELECT user_id FROM comments WHERE id = ?", (data.parent_id,)).fetchone()
-        conn_p.close()
+        parent = conn.execute("SELECT user_id FROM comments WHERE id = ?", (data.parent_id,)).fetchone()
         if parent:
-            create_notification(parent["user_id"], current_user["id"], "reply", "comment", cid, f"{current_user['full_name']} replied to your comment.")
+            create_notification(parent["user_id"], current_user["id"], "reply", "comment", cid, f"{current_user['full_name']} replied to your comment.", conn=conn)
     else:
-        create_notification(post["user_id"], current_user["id"], "comment", "post", post_id, f"{current_user['full_name']} commented on your post.")
+        create_notification(post["user_id"], current_user["id"], "comment", "post", post_id, f"{current_user['full_name']} commented on your post.", conn=conn)
+
+    conn.commit()
+    conn.close()
 
     return {"success": True, "comment_id": cid, "message": "Comment posted."}
 
