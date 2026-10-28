@@ -28,107 +28,82 @@
     <!-- App Container -->
     <div id="app" class="app-layout">
         
-        <!-- ==================== DESKTOP SIDEBAR ==================== -->
+        <!-- ==================== INSTAGRAM-STYLE DESKTOP SIDEBAR ==================== -->
         <aside class="sidebar desktop-only" id="mainSidebar">
             <div class="sidebar-header">
-                <div class="brand-logo" onclick="navigateTo('feed')">
-                    <div class="logo-icon">
-                        <i class="fa-solid fa-graduation-cap"></i>
-                    </div>
-                    <div class="logo-text">
-                        <span class="brand-name">UniGram</span>
-                        <span class="brand-sub" id="sidebarCampusName">Apex University</span>
-                    </div>
+                <div class="ig-brand-logo" onclick="navigateTo('feed')">
+                    <span class="ig-brand-text">UniGram</span>
                 </div>
             </div>
 
             <!-- Navigation Links -->
             <nav class="sidebar-nav">
                 <a href="#feed" class="nav-item active" data-view="feed" onclick="navigateTo('feed')">
-                    <i class="fa-solid fa-house-chimney"></i>
-                    <span>Campus Feed</span>
+                    <i class="fa-solid fa-house"></i>
+                    <span>Home</span>
                 </a>
                 <a href="#discover" class="nav-item" data-view="discover" onclick="navigateTo('discover')">
-                    <i class="fa-solid fa-compass"></i>
-                    <span>Explore & Search</span>
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <span>Search</span>
+                </a>
+                <a href="#events" class="nav-item" data-view="events" onclick="navigateTo('events')">
+                    <i class="fa-regular fa-calendar-days"></i>
+                    <span>Events</span>
                 </a>
                 <a href="#messages" class="nav-item" data-view="messages" onclick="navigateTo('messages')">
-                    <i class="fa-solid fa-paper-plane"></i>
-                    <span>Direct Messages</span>
+                    <i class="fa-regular fa-paper-plane"></i>
+                    <span>Messages</span>
                     <span class="nav-badge" id="messagesBadge" style="display:none;">0</span>
                 </a>
                 <a href="#notifications" class="nav-item" data-view="notifications" onclick="navigateTo('notifications')">
-                    <i class="fa-solid fa-bell"></i>
+                    <i class="fa-regular fa-heart"></i>
                     <span>Notifications</span>
                     <span class="nav-badge" id="notifBadge" style="display:none;">0</span>
                 </a>
-                <a href="#events" class="nav-item" data-view="events" onclick="navigateTo('events')">
-                    <i class="fa-solid fa-calendar-days"></i>
-                    <span>Campus Events</span>
-                </a>
-                <a href="#clubs" class="nav-item" data-view="clubs" onclick="navigateTo('clubs')">
-                    <i class="fa-solid fa-people-group"></i>
-                    <span>Clubs & Societies</span>
-                </a>
-                <a href="#profile" class="nav-item" data-view="profile" id="navProfileLink" onclick="navigateTo('profile')">
-                    <i class="fa-solid fa-user-graduate"></i>
-                    <span>My Profile</span>
-                </a>
-                
-                <!-- Moderator / Admin Links (Dynamically Shown) -->
-                <div class="nav-divider admin-only" style="display:none;"></div>
-                <div class="nav-section-title admin-only" style="display:none;">MANAGEMENT</div>
-                
-                <a href="#moderation" class="nav-item mod-only" data-view="moderation" style="display:none;" onclick="navigateTo('moderation')">
-                    <i class="fa-solid fa-shield-halved"></i>
-                    <span>Moderation Desk</span>
-                    <span class="nav-badge alert" id="modPendingBadge" style="display:none;">0</span>
+                <a href="javascript:void(0)" class="nav-item" onclick="openCreatePostModal()">
+                    <i class="fa-regular fa-square-plus"></i>
+                    <span>Create</span>
                 </a>
                 <a href="#admin" class="nav-item admin-only" data-view="admin" style="display:none;" onclick="navigateTo('admin')">
-                    <i class="fa-solid fa-sliders"></i>
-                    <span>Admin Console</span>
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#moderation" class="nav-item mod-only" data-view="moderation" style="display:none;" onclick="navigateTo('moderation')">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>Moderation</span>
+                </a>
+                <a href="#profile" class="nav-item" data-view="profile" id="navProfileLink" onclick="navigateTo('profile')">
+                    <img src="/uploads/avatars/default.png" alt="Profile" class="nav-avatar-icon" id="sidebarUserAvatar">
+                    <span>Profile</span>
                 </a>
             </nav>
 
-            <!-- Quick Create Button -->
-            <div class="sidebar-action">
-                <button class="btn btn-primary btn-block btn-create-post" onclick="openCreatePostModal()">
-                    <i class="fa-solid fa-feather-pointed"></i>
-                    <span>Share on Campus</span>
+            <!-- Bottom More Menu Button (Instagram Style) -->
+            <div class="sidebar-bottom-wrap">
+                <button class="nav-item more-menu-btn" id="sidebarMoreBtn" onclick="toggleUserDropdown(event)">
+                    <i class="fa-solid fa-bars"></i>
+                    <span>More</span>
                 </button>
-            </div>
 
-            <!-- Demo Account Switcher Quick Menu -->
-            <div class="demo-switcher-card">
-                <div class="demo-header">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    <span>Demo Role Switcher</span>
-                </div>
-                <div class="demo-btns">
-                    <button class="btn-demo" title="Alex Chen (CS Student)" onclick="switchDemoAccount('alex_chen')">Student</button>
-                    <button class="btn-demo" title="Prof. Clara Vance" onclick="switchDemoAccount('campus_mod')">Mod</button>
-                    <button class="btn-demo" title="Dr. Jonathan Hayes" onclick="switchDemoAccount('campus_admin')">Admin</button>
-                </div>
-            </div>
-
-            <!-- Current User Card Footer -->
-            <div class="sidebar-footer">
-                <div class="user-pill" id="sidebarUserPill" onclick="toggleUserDropdown(event)">
-                    <img src="/uploads/avatars/default.png" alt="Avatar" class="user-avatar" id="sidebarUserAvatar">
-                    <div class="user-info">
-                        <span class="user-name" id="sidebarUserName">Guest</span>
-                        <span class="user-handle" id="sidebarUserHandle">@student</span>
-                    </div>
-                    <i class="fa-solid fa-ellipsis-vertical user-more-btn"></i>
-                </div>
-                
-                <!-- Dropdown Menu -->
-                <div class="user-dropdown-menu" id="userDropdownMenu">
-                    <button onclick="navigateTo('profile'); closeUserDropdown();"><i class="fa-solid fa-user"></i> Profile</button>
-                    <button onclick="openSettingsModal(); closeUserDropdown();"><i class="fa-solid fa-gear"></i> Privacy & Settings</button>
-                    <button onclick="toggleTheme()"><i class="fa-solid fa-moon" id="themeDropdownIcon"></i> Dark / Light Mode</button>
+                <!-- Instagram More Dropdown Menu -->
+                <div class="user-dropdown-menu ig-more-dropdown" id="userDropdownMenu">
+                    <button onclick="navigateTo('profile'); closeUserDropdown();">
+                        <i class="fa-solid fa-user"></i> <span>Profile</span>
+                    </button>
+                    <button onclick="openSettingsModal(); closeUserDropdown();">
+                        <i class="fa-solid fa-gear"></i> <span>Settings</span>
+                    </button>
+                    <button onclick="toggleTheme()">
+                        <i class="fa-solid fa-moon" id="themeDropdownIcon"></i> <span>Switch Appearance</span>
+                    </button>
                     <div class="dropdown-divider"></div>
-                    <button class="text-danger" onclick="handleLogout()"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out</button>
+                    <button onclick="openDemoSwitcherModal(); closeUserDropdown();">
+                        <i class="fa-solid fa-arrows-rotate"></i> <span>Switch Account</span>
+                    </button>
+                    <div class="dropdown-divider"></div>
+                    <button class="text-danger" onclick="handleLogout()">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i> <span>Log out</span>
+                    </button>
                 </div>
             </div>
         </aside>
@@ -193,7 +168,57 @@
                         <div class="feed-loader" id="feedLoader" style="display:none;">
                             <div class="spinner"></div>
                             <span>Loading more campus stories...</span>
+                        </div>
                     </div>
+
+                    <!-- Right Column: Instagram-Style Suggestions & Current User -->
+                    <div class="feed-right-col desktop-only">
+                        <!-- Current User Row -->
+                        <div class="ig-feed-user-card">
+                            <div class="ig-feed-user-info" onclick="navigateTo('profile')">
+                                <img src="/uploads/avatars/default.png" alt="Avatar" class="ig-user-avatar" id="feedUserAvatar">
+                                <div class="ig-user-text">
+                                    <span class="ig-user-username" id="feedUserHandle">username</span>
+                                    <span class="ig-user-fullname" id="feedUserName">Full Name</span>
+                                </div>
+                            </div>
+                            <button class="ig-btn-switch" onclick="openDemoSwitcherModal()">Switch</button>
+                        </div>
+
+                        <!-- Suggested for you Header -->
+                        <div class="ig-suggestions-header">
+                            <span class="ig-suggestions-title">Suggested for you</span>
+                            <button class="ig-see-all-btn" onclick="navigateTo('discover')">See all</button>
+                        </div>
+
+                        <!-- Suggested Users List -->
+                        <div class="ig-suggestions-list" id="widgetSuggestedList">
+                            <!-- Populated dynamically by loadSuggestedStudentsWidget -->
+                        </div>
+
+                        <!-- Instagram Web Footer Links -->
+                        <footer class="ig-feed-footer">
+                            <div class="ig-footer-links">
+                                <a href="javascript:void(0)">About</a> • 
+                                <a href="javascript:void(0)">Help</a> • 
+                                <a href="javascript:void(0)">Press</a> • 
+                                <a href="javascript:void(0)">API</a> • 
+                                <a href="javascript:void(0)">Privacy</a> • 
+                                <a href="javascript:void(0)">Terms</a> • 
+                                <a href="javascript:void(0)">Campus Verified</a>
+                            </div>
+                            <div class="ig-copyright">
+                                © 2026 UNIGRAM FROM CAMPUS
+                            </div>
+                        </footer>
+                    </div>
+                </div>
+
+                <!-- Floating Messages Pill (matching screenshot bottom right) -->
+                <div class="ig-floating-messages-pill desktop-only" onclick="navigateTo('messages')">
+                    <i class="fa-regular fa-paper-plane"></i>
+                    <span>Messages</span>
+                    <span class="floating-pill-dot" id="floatingMsgDot" style="display:none;"></span>
                 </div>
             </section>
 
@@ -320,46 +345,50 @@
                 <div class="events-container">
                     <div class="events-hero-card card">
                         <div class="hero-content">
-                            <h2><i class="fa-solid fa-calendar-star text-primary"></i> University Events & Festivals</h2>
-                            <p>Discover hackathons, cultural nights, tech talks, sports leagues, and career fairs hosted on campus.</p>
+                            <h2><i class="fa-solid fa-calendar-star text-primary"></i> Campus Events & Student Clubs</h2>
+                            <p>Discover campus hackathons, cultural festivals, tech talks, and join student-led societies.</p>
                         </div>
-                        <button class="btn btn-primary" onclick="openCreateEventModal()">
-                            <i class="fa-solid fa-calendar-plus"></i> Host Event
+                        <div class="events-header-actions">
+                            <button class="btn btn-primary" onclick="openCreateEventModal()">
+                                <i class="fa-solid fa-calendar-plus"></i> Host Event
+                            </button>
+                            <button class="btn btn-secondary" onclick="openCreateClubModal()">
+                                <i class="fa-solid fa-people-group"></i> Create Club
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Events vs Clubs Toggle Bar -->
+                    <div class="events-tabs-switcher">
+                        <button class="events-switch-tab active" id="tabEventsToggle" onclick="switchEventsSubTab('events')">
+                            <i class="fa-solid fa-calendar-days"></i> Upcoming Events
+                        </button>
+                        <button class="events-switch-tab" id="tabClubsToggle" onclick="switchEventsSubTab('clubs')">
+                            <i class="fa-solid fa-people-group"></i> Clubs & Societies
                         </button>
                     </div>
 
-                    <!-- Category Pills -->
-                    <div class="event-categories-pills">
-                        <button class="event-cat-btn active" data-cat="All" onclick="filterEvents('All')">All Events</button>
-                        <button class="event-cat-btn" data-cat="Technology" onclick="filterEvents('Technology')">Technology & Hackathons</button>
-                        <button class="event-cat-btn" data-cat="Culture & Arts" onclick="filterEvents('Culture & Arts')">Arts & Music</button>
-                        <button class="event-cat-btn" data-cat="Career" onclick="filterEvents('Career')">Career & Internships</button>
-                        <button class="event-cat-btn" data-cat="Engineering" onclick="filterEvents('Engineering')">Engineering & Robotics</button>
-                        <button class="event-cat-btn" data-cat="Sports" onclick="filterEvents('Sports')">Sports & Athletics</button>
-                    </div>
-
-                    <!-- Events Grid -->
-                    <div class="events-grid" id="eventsGridContainer">
-                        <!-- Rendered dynamically -->
-                    </div>
-                </div>
-            </section>
-
-            <!-- 6. CLUBS & SOCIETIES VIEW -->
-            <section id="view-clubs" class="app-view">
-                <div class="clubs-container">
-                    <div class="clubs-hero-card card">
-                        <div class="hero-content">
-                            <h2><i class="fa-solid fa-people-group text-accent"></i> Campus Clubs & Societies</h2>
-                            <p>Join student-led organizations, build groundbreaking projects, and expand your campus network.</p>
+                    <!-- Sub-Section: Events -->
+                    <div id="eventsSubView">
+                        <div class="event-categories-pills">
+                            <button class="event-cat-btn active" data-cat="All" onclick="filterEvents('All')">All Events</button>
+                            <button class="event-cat-btn" data-cat="Technology" onclick="filterEvents('Technology')">Technology & Hackathons</button>
+                            <button class="event-cat-btn" data-cat="Culture & Arts" onclick="filterEvents('Culture & Arts')">Arts & Music</button>
+                            <button class="event-cat-btn" data-cat="Career" onclick="filterEvents('Career')">Career & Internships</button>
+                            <button class="event-cat-btn" data-cat="Engineering" onclick="filterEvents('Engineering')">Engineering & Robotics</button>
+                            <button class="event-cat-btn" data-cat="Sports" onclick="filterEvents('Sports')">Sports & Athletics</button>
                         </div>
-                        <button class="btn btn-primary" onclick="openCreateClubModal()">
-                            <i class="fa-solid fa-plus"></i> Start a Club
-                        </button>
+
+                        <div class="events-grid" id="eventsGridContainer">
+                            <!-- Rendered dynamically -->
+                        </div>
                     </div>
 
-                    <div class="clubs-grid" id="clubsGridContainer">
-                        <!-- Rendered dynamically -->
+                    <!-- Sub-Section: Clubs & Societies -->
+                    <div id="clubsSubView" style="display:none;">
+                        <div class="clubs-grid" id="clubsGridContainer">
+                            <!-- Rendered dynamically by clubs.js -->
+                        </div>
                     </div>
                 </div>
             </section>
@@ -1486,6 +1515,42 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-primary" onclick="closeModal('settingsModal')">Done</button>
+            </div>
+        </div>
+    <!-- DEMO ACCOUNT SWITCHER MODAL -->
+    <div class="modal-backdrop" id="demoSwitcherModal" style="display:none;" onclick="if(event.target===this)closeModal('demoSwitcherModal')">
+        <div class="modal-card modal-sm">
+            <div class="modal-header">
+                <h3>Switch Demo Account</h3>
+                <button class="modal-close-btn" onclick="closeModal('demoSwitcherModal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="demo-account-list">
+                    <div class="demo-acc-item" onclick="switchDemoAccount('alex_chen'); closeModal('demoSwitcherModal');">
+                        <img src="/uploads/avatars/default.png" class="avatar-sm">
+                        <div class="demo-acc-meta">
+                            <span class="demo-acc-name">Alex Chen</span>
+                            <span class="demo-acc-role">CS Student (Regular User)</span>
+                        </div>
+                        <i class="fa-solid fa-arrow-right-to-bracket text-primary"></i>
+                    </div>
+                    <div class="demo-acc-item" onclick="switchDemoAccount('campus_mod'); closeModal('demoSwitcherModal');">
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150" class="avatar-sm">
+                        <div class="demo-acc-meta">
+                            <span class="demo-acc-name">Prof. Clara Vance</span>
+                            <span class="demo-acc-role">Campus Moderator</span>
+                        </div>
+                        <i class="fa-solid fa-arrow-right-to-bracket text-primary"></i>
+                    </div>
+                    <div class="demo-acc-item" onclick="switchDemoAccount('campus_admin'); closeModal('demoSwitcherModal');">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150" class="avatar-sm">
+                        <div class="demo-acc-meta">
+                            <span class="demo-acc-name">Dr. Jonathan Hayes</span>
+                            <span class="demo-acc-role">Dean / Campus Admin</span>
+                        </div>
+                        <i class="fa-solid fa-arrow-right-to-bracket text-primary"></i>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

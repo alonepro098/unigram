@@ -120,9 +120,11 @@ function navigateTo(viewName, param = null) {
     } else if (viewName === 'notifications') {
         loadNotifications();
     } else if (viewName === 'events') {
+        if (typeof switchEventsSubTab === 'function') switchEventsSubTab('events');
         loadCampusEvents('All');
     } else if (viewName === 'clubs') {
-        loadClubs();
+        navigateTo('events');
+        if (typeof switchEventsSubTab === 'function') switchEventsSubTab('clubs');
     } else if (viewName === 'profile') {
         loadUserProfile(param || (State.currentUser ? State.currentUser.username : null));
     } else if (viewName === 'moderation') {
@@ -138,28 +140,32 @@ function navigateToProfileByUsername(username) {
     navigateTo('profile', username);
 }
 
-// Right Column Sidebar Widgets
+function openDemoSwitcherModal() {
+    openModal('demoSwitcherModal');
+}
+
+// Right Column Instagram-Style Suggestions Widget (matching screenshot)
 async function loadSuggestedStudentsWidget() {
     const list = document.getElementById('widgetSuggestedList');
     if (!list) return;
 
     try {
-        const users = await API.get('/users/suggested?limit=4');
+        const users = await API.get('/users/suggested?limit=5');
         if (!users.length) {
-            list.innerHTML = '<p class="text-muted" style="font-size:0.8rem;">No classmates suggested right now.</p>';
+            list.innerHTML = '<p class="text-muted" style="font-size:0.8rem; padding: 6px 0;">No suggestions right now.</p>';
             return;
         }
 
         list.innerHTML = users.map(u => `
-            <div class="suggested-user-item">
-                <div class="suggested-user-info" onclick="navigateToProfileByUsername('${u.username}')">
-                    <img src="${u.avatar || '/uploads/avatars/default.png'}" class="avatar-sm">
-                    <div class="suggested-user-meta">
-                        <span class="suggested-name">${escapeHtml(u.full_name)}</span>
-                        <span class="suggested-dept">${escapeHtml(u.department)}</span>
+            <div class="ig-suggestion-row">
+                <div class="ig-suggestion-info" onclick="navigateToProfileByUsername('${u.username}')">
+                    <img src="${u.avatar || '/uploads/avatars/default.png'}" class="ig-suggestion-avatar" alt="${escapeHtml(u.username)}">
+                    <div class="ig-suggestion-meta">
+                        <span class="ig-suggestion-name">${escapeHtml(u.username)}</span>
+                        <span class="ig-suggestion-sub">Suggested for you</span>
                     </div>
                 </div>
-                <button class="btn btn-secondary btn-sm" onclick="handleProfileFollowToggle(${u.id}); this.textContent = 'Followed';">
+                <button class="ig-follow-link-btn" onclick="handleProfileFollowToggle(${u.id}); this.textContent = 'Following'; this.classList.add('following');">
                     Follow
                 </button>
             </div>

@@ -686,3 +686,301 @@
         gap: 6px;
     }
 }
+
+/* ==================== INSTAGRAM FEED RIGHT SIDEBAR (MATCHING SCREENSHOT) ==================== */
+.ig-feed-user-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+}
+
+.ig-feed-user-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    flex: 1;
+    overflow: hidden;
+}
+
+.ig-user-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.ig-user-text {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.ig-user-username {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ig-user-fullname {
+    font-size: 0.8rem;
+    color: #8E8E8E;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ig-btn-switch {
+    background: transparent;
+    border: none;
+    color: #0095F6;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 4px;
+    flex-shrink: 0;
+    transition: color 0.15s;
+}
+.ig-btn-switch:hover {
+    color: #FFFFFF;
+}
+
+.ig-suggestions-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    margin-bottom: 6px;
+}
+
+.ig-suggestions-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #8E8E8E;
+}
+
+.ig-see-all-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-main);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: color 0.15s;
+}
+.ig-see-all-btn:hover {
+    color: #8E8E8E;
+}
+
+.ig-suggestions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.ig-suggestion-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.ig-suggestion-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    flex: 1;
+    overflow: hidden;
+}
+
+.ig-suggestion-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.ig-suggestion-meta {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.ig-suggestion-name {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ig-suggestion-sub {
+    font-size: 0.75rem;
+    color: #8E8E8E;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ig-follow-link-btn {
+    background: transparent;
+    border: none;
+    color: #0095F6;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 4px;
+    flex-shrink: 0;
+    transition: color 0.15s;
+}
+.ig-follow-link-btn:hover {
+    color: #FFFFFF;
+}
+.ig-follow-link-btn.following {
+    color: #8E8E8E;
+}
+
+.ig-feed-footer {
+    margin-top: 24px;
+    font-size: 0.74rem;
+    color: #737373;
+    line-height: 1.6;
+}
+
+.ig-footer-links {
+    margin-bottom: 12px;
+}
+.ig-footer-links a {
+    color: #737373;
+    text-decoration: none;
+    transition: color 0.15s;
+}
+.ig-footer-links a:hover {
+    text-decoration: underline;
+    color: #A8A8A8;
+}
+
+.ig-copyright {
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: #737373;
+}
+
+/* Floating Messages Pill (matching screenshot bottom right) */
+.ig-floating-messages-pill {
+    position: fixed;
+    bottom: 24px;
+    right: 28px;
+    background: #1C1E21;
+    border: 1px solid #363636;
+    border-radius: 28px;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #FFFFFF;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+    z-index: 95;
+    transition: transform 0.15s, background 0.15s;
+}
+.ig-floating-messages-pill:hover {
+    transform: translateY(-2px);
+    background: #2D3035;
+}
+
+.floating-pill-dot {
+    width: 8px;
+    height: 8px;
+    background: #0095F6;
+    border-radius: 50%;
+}
+
+/* Events & Clubs Combined Styles */
+.events-header-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.events-tabs-switcher {
+    display: flex;
+    gap: 12px;
+    margin: 18px 0;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 8px;
+}
+
+.events-switch-tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+}
+
+.events-switch-tab:hover {
+    color: var(--text-main);
+}
+
+.events-switch-tab.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+}
+
+/* Demo Switcher Modal */
+.demo-account-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.demo-acc-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--bg-card-subtle);
+    border: 1px solid var(--border-color);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+}
+.demo-acc-item:hover {
+    border-color: var(--primary);
+    background: rgba(0, 149, 246, 0.08);
+}
+.demo-acc-meta {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+.demo-acc-name {
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--text-main);
+}
+.demo-acc-role {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}

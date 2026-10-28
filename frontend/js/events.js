@@ -142,3 +142,25 @@ async function handleCreateEventSubmit(e) {
         showToast(err.message, 'error');
     }
 }
+
+// Switch between Events & Clubs within the combined section
+function switchEventsSubTab(subTab) {
+    const isEvents = (subTab === 'events');
+    const eventsView = document.getElementById('eventsSubView');
+    const clubsView = document.getElementById('clubsSubView');
+    const tabEvents = document.getElementById('tabEventsToggle');
+    const tabClubs = document.getElementById('tabClubsToggle');
+
+    if (eventsView) eventsView.style.display = isEvents ? 'block' : 'none';
+    if (clubsView) clubsView.style.display = isEvents ? 'none' : 'block';
+    if (tabEvents) tabEvents.classList.toggle('active', isEvents);
+    if (tabClubs) tabClubs.classList.toggle('active', !isEvents);
+
+    if (isEvents) {
+        loadCampusEvents(activeEventCategory || 'All');
+    } else {
+        if (typeof loadClubs === 'function') {
+            loadClubs();
+        }
+    }
+}
