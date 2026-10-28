@@ -189,14 +189,13 @@
     display: block;
 }
 
-/* Instagram-Style Feed Layout with Right Suggestions Column */
+/* Feed Layout: Clean Instagram Centered Stream */
 .feed-layout {
     display: flex;
     justify-content: center;
-    max-width: 980px;
+    max-width: 630px;
     margin: 0 auto;
     width: 100%;
-    gap: 48px;
 }
 
 .feed-main-col {
@@ -208,21 +207,9 @@
     flex: 1;
 }
 
-.feed-right-col {
-    width: 320px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding-top: 14px;
-}
-
-@media (max-width: 1080px) {
-    .feed-right-col {
-        display: none !important;
-    }
-    .feed-layout {
-        max-width: 630px;
-    }
+/* Visibility Utility Helpers */
+.mobile-only {
+    display: none !important;
 }
 
 @media (max-width: 768px) {
@@ -230,7 +217,7 @@
         display: none !important;
     }
     .mobile-only {
-        display: flex;
+        display: flex !important;
     }
 
     .app-layout {
