@@ -4,6 +4,18 @@ let currentRegStep = 1;
 let forgotUserEmail = '';
 
 // Switch between Sign In and Join Campus
+function setAuthInlineMsg(elementId, msg) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    if (!msg) {
+        el.style.display = 'none';
+        el.innerHTML = '';
+        return;
+    }
+    el.style.display = 'flex';
+    el.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> <span>${escapeHtml(msg)}</span>`;
+}
+
 function switchAuthTab(tab) {
     const isLogin = (tab === 'login');
     document.getElementById('loginForm').style.display = isLogin ? 'block' : 'none';
@@ -13,6 +25,9 @@ function switchAuthTab(tab) {
     document.getElementById('tabLoginBtn').classList.toggle('active', isLogin);
     document.getElementById('tabRegisterBtn').classList.toggle('active', !isLogin);
     
+    setAuthInlineMsg('loginErrorMsg', null);
+    setAuthInlineMsg('regErrorMsg', null);
+
     // Show demo bar only on login tab
     const demoBar = document.getElementById('authDemoBar');
     if (demoBar) demoBar.style.display = isLogin ? 'block' : 'none';
@@ -248,41 +263,49 @@ async function checkDomainLive() {
 // Submit Full 1-Step Registration
 async function handleRegisterSubmit(e) {
     e.preventDefault();
+    setAuthInlineMsg('regErrorMsg', null);
 
     const fullName = document.getElementById('regFullName').value.trim();
     if (!fullName) {
-        showToast('Please enter your full name.', 'error');
+        const msg = 'Please enter your full name.';
+        showToast(msg, 'error');
+        setAuthInlineMsg('regErrorMsg', msg);
         return;
     }
 
-    const username = document.getElementById('regUsername').value.trim().toLowerCase().replace(/^@+/, '');
+    const username = document.getElementById('regUsername').value.trim().toLowerCase().replace(/^@+/, '').replace(/\s+/g, '_');
     if (!username || username.length < 3) {
-        showToast('Please enter a valid unique username (at least 3 characters).', 'error');
+        const msg = 'Please enter a valid unique username (at least 3 characters).';
+        showToast(msg, 'error');
+        setAuthInlineMsg('regErrorMsg', msg);
         return;
     }
 
-    const email = document.getElementById('regEmail').value.trim();
+    const email = document.getElementById('regEmail').value.trim().toLowerCase();
     if (!email || !email.includes('@')) {
-        showToast('Please enter a valid email address.', 'error');
+        const msg = 'Please enter a valid email address.';
+        showToast(msg, 'error');
+        setAuthInlineMsg('regErrorMsg', msg);
         return;
     }
 
-    const dob = document.getElementById('regDob').value;
-    if (!dob) {
-        showToast('Please select your Date of Birth.', 'error');
-        return;
-    }
+    const dobInput = document.getElementById('regDob');
+    const dob = (dobInput && dobInput.value) ? dobInput.value : '2000-01-01';
 
     const password = document.getElementById('regPassword').value;
     const confirmPassword = document.getElementById('regConfirmPassword').value;
 
     if (password !== confirmPassword) {
-        showToast('Passwords do not match.', 'error');
+        const msg = 'Passwords do not match.';
+        showToast(msg, 'error');
+        setAuthInlineMsg('regErrorMsg', msg);
         return;
     }
 
     if (password.length < 6) {
-        showToast('Password must be at least 6 characters.', 'error');
+        const msg = 'Password must be at least 6 characters.';
+        showToast(msg, 'error');
+        setAuthInlineMsg('regErrorMsg', msg);
         return;
     }
 
@@ -312,7 +335,7 @@ async function handleRegisterSubmit(e) {
             email: email,
             dob: dob,
             password: password,
-            department: document.getElementById('regDepartment') ? document.getElementById('regDepartment').value : 'General',
+            department: document.getElementById('regDepartment') ? document.getElementById('regDepartment').value : 'Computer Science',
             year: document.getElementById('regYear') ? document.getElementById('regYear').value : '1st Year'
         };
 
@@ -324,21 +347,46 @@ async function handleRegisterSubmit(e) {
         API.setToken(res.token);
         State.setCurrentUser(res.user);
         closeModal('authModal');
+        const modal = document.getElementById('authModal');
+        if (modal) modal.style.display = 'none';
         showToast(`🎉 Welcome to UniGram, @${res.user.username}!`, 'success');
-        await bootstrapApp();
+
+        try {
+            await bootstrapApp();
+        } catch (bErr) {
+            console.warn('Bootstrap non-critical error:', bErr);
+        }
     } catch (err) {
-        showToast(err.message || 'Registration failed. Please try again.', 'error');
+        const msg = err.message || 'Registration failed. Please try again.';
+        showToast(msg, 'error');
+        setAuthInlineMsg('regErrorMsg', msg);
     } finally {
         submitBtn.disabled = false;
-        submitBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> <span>Create UniGram Account</span>';
+        submitBtn.innerHTML = '<i class="fa-solid fa-user-plus"></i> <span>Create Account & Sign In</span>';
     }
 }
 
 // Submit Login Form
 async function handleLoginSubmit(e) {
     e.preventDefault();
+    setAuthInlineMsg('loginErrorMsg', null);
+
     const login = document.getElementById('loginInput').value.trim();
     const password = document.getElementById('loginPassword').value;
+
+    if (!login) {
+        const msg = 'Please enter your email or username.';
+        showToast(msg, 'error');
+        setAuthInlineMsg('loginErrorMsg', msg);
+        return;
+    }
+
+    if (!password) {
+        const msg = 'Please enter your password.';
+        showToast(msg, 'error');
+        setAuthInlineMsg('loginErrorMsg', msg);
+        return;
+    }
 
     const submitBtn = document.getElementById('loginSubmitBtn');
     submitBtn.disabled = true;
@@ -349,10 +397,19 @@ async function handleLoginSubmit(e) {
         API.setToken(res.token);
         State.setCurrentUser(res.user);
         closeModal('authModal');
-        showToast(res.message, 'success');
-        await bootstrapApp();
+        const modal = document.getElementById('authModal');
+        if (modal) modal.style.display = 'none';
+        showToast(res.message || `Welcome back, ${res.user.full_name}!`, 'success');
+
+        try {
+            await bootstrapApp();
+        } catch (bErr) {
+            console.warn('Bootstrap non-critical error:', bErr);
+        }
     } catch (err) {
-        showToast(err.message, 'error');
+        const msg = err.message || 'Invalid username/email or password.';
+        showToast(msg, 'error');
+        setAuthInlineMsg('loginErrorMsg', msg);
     } finally {
         submitBtn.disabled = false;
         submitBtn.innerHTML = '<span>Sign In to UniGram</span> <i class="fa-solid fa-arrow-right"></i>';

@@ -22,18 +22,22 @@ UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
 
 def get_db_connection():
     if not DB_PATH.exists():
-        # Copy existing seed database or initialize
         src_db = BASE_DIR / "unigram.db"
         if src_db.exists():
             import shutil
             shutil.copyfile(src_db, DB_PATH)
         else:
+            conn_empty = sqlite3.connect(DB_PATH)
+            conn_empty.close()
             init_db()
 
     conn = sqlite3.connect(DB_PATH, timeout=30.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
-    conn.execute("PRAGMA journal_mode = WAL;")
+    try:
+        conn.execute("PRAGMA journal_mode = WAL;")
+    except Exception:
+        pass
     return conn
 
 def init_db():

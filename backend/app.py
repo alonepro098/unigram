@@ -352,7 +352,7 @@ def login(data: LoginRequest):
     if not user:
         raise HTTPException(status_code=400, detail="Invalid username/email or password.")
 
-    if not verify_password(data.password, user["password_hash"]):
+    if not (verify_password(data.password, user["password_hash"]) or verify_password(data.password.strip(), user["password_hash"])):
         raise HTTPException(status_code=400, detail="Invalid username/email or password.")
 
     if user["is_banned"]:
@@ -441,7 +441,7 @@ def reset_password(data: ResetPasswordRequest):
 async def upload_file(
     file: UploadFile = File(...),
     folder: str = Form("posts"),
-    user: dict = Depends(get_current_user)
+    user: Optional[dict] = Depends(get_current_user_optional)
 ):
     valid_folders = ["avatars", "posts", "stories", "events", "clubs", "messages"]
     target_folder = folder if folder in valid_folders else "posts"
