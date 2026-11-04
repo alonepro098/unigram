@@ -260,7 +260,7 @@ async function checkDomainLive() {
     }
 }
 
-// Submit Simple Registration (Name, Email, Password)
+// Submit Full Instagram-Style Registration
 async function handleRegisterSubmit(e) {
     e.preventDefault();
     setAuthInlineMsg('regErrorMsg', null);
@@ -283,6 +283,25 @@ async function handleRegisterSubmit(e) {
         return;
     }
 
+    const usernameInput = document.getElementById('regUsername');
+    let username = usernameInput ? usernameInput.value.trim().toLowerCase().replace(/^@+/, '').replace(/\s+/g, '_') : '';
+    if (!username) {
+        username = email.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '').toLowerCase();
+    }
+    if (username.length < 3) {
+        username = `${username}_user`;
+    }
+    username = username.slice(0, 30);
+
+    const dobInput = document.getElementById('regDob');
+    const dob = (dobInput && dobInput.value) ? dobInput.value : '2000-01-01';
+
+    const deptInput = document.getElementById('regDepartment');
+    const department = deptInput ? deptInput.value : 'Computer Science';
+
+    const yearInput = document.getElementById('regYear');
+    const year = yearInput ? yearInput.value : '1st Year';
+
     const passwordInput = document.getElementById('regPassword');
     const confirmInput = document.getElementById('regConfirmPassword');
     const password = passwordInput ? passwordInput.value : '';
@@ -302,11 +321,6 @@ async function handleRegisterSubmit(e) {
         return;
     }
 
-    // Auto-generate clean username from email
-    let baseUsername = email.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '').toLowerCase();
-    if (baseUsername.length < 3) baseUsername = `${baseUsername}_user`;
-    const username = baseUsername.slice(0, 24);
-
     const submitBtn = document.getElementById('btnCompleteReg');
     if (submitBtn) {
         submitBtn.disabled = true;
@@ -314,15 +328,34 @@ async function handleRegisterSubmit(e) {
     }
 
     try {
+        let avatarUrl = null;
+        if (regAvatarFile) {
+            if (submitBtn) submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Uploading Profile Photo...';
+            try {
+                const uploadRes = await API.uploadFile(regAvatarFile, 'avatars');
+                if (uploadRes && uploadRes.url) {
+                    avatarUrl = uploadRes.url;
+                }
+            } catch (upErr) {
+                console.warn('Avatar upload fallback:', upErr);
+            }
+        }
+
+        if (submitBtn) submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Setting Up UniGram Profile...';
+
         const payload = {
             full_name: fullName,
             username: username,
             email: email,
-            dob: '2000-01-01',
+            dob: dob,
             password: password,
-            department: 'Computer Science',
-            year: '1st Year'
+            department: department,
+            year: year
         };
+
+        if (avatarUrl) {
+            payload.avatar_url = avatarUrl;
+        }
 
         const res = await API.post('/auth/register', payload);
 
@@ -339,7 +372,7 @@ async function handleRegisterSubmit(e) {
         closeModal('authModal');
         const modal = document.getElementById('authModal');
         if (modal) modal.style.display = 'none';
-        showToast(`🎉 Welcome to UniGram, ${res.user.full_name}!`, 'success');
+        showToast(`🎉 Welcome to UniGram, @${res.user.username}!`, 'success');
 
         try {
             await bootstrapApp();

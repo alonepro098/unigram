@@ -755,6 +755,8 @@
                         <label style="display:flex; align-items:center; gap:8px; font-size:0.8rem; color:#94A3B8; cursor:pointer;">
                             <input type="checkbox" checked style="width:auto;"> Remember this university device
                         </label>
+                    </div>
+
                     <div id="loginErrorMsg" class="auth-alert-box error" style="display:none;"></div>
 
                     <button type="submit" class="btn-auth-primary" id="loginSubmitBtn">
@@ -773,6 +775,18 @@
 
                 <!-- 2. SEAMLESS INSTAGRAM-STYLE REGISTRATION FORM -->
                 <form id="registerForm" style="display:none;" onsubmit="handleRegisterSubmit(event)">
+                    <!-- Profile Picture Selector -->
+                    <div class="auth-avatar-picker-wrap">
+                        <div class="auth-avatar-preview-circle" onclick="triggerRegAvatarSelect()" title="Click to choose profile picture">
+                            <img id="regAvatarPreview" src="/uploads/avatars/default.png" alt="Profile Picture">
+                            <div class="avatar-camera-overlay">
+                                <i class="fa-solid fa-camera"></i>
+                            </div>
+                        </div>
+                        <input type="file" id="regAvatarInput" accept="image/*" style="display:none;" onchange="handleRegAvatarSelect(event)">
+                        <span class="avatar-helper-text" onclick="triggerRegAvatarSelect()"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Profile Photo</span>
+                    </div>
+
                     <!-- Full Name -->
                     <div class="auth-form-group">
                         <label class="auth-label">Full Name</label>
@@ -780,6 +794,19 @@
                             <input type="text" class="auth-input" id="regFullName" placeholder="e.g. Alex Chen" required autocomplete="name">
                             <i class="fa-solid fa-user auth-input-icon"></i>
                         </div>
+                    </div>
+
+                    <!-- Unique Username -->
+                    <div class="auth-form-group">
+                        <label class="auth-label">
+                            <span>Username</span>
+                            <span style="font-size:0.7rem; color:#818CF8;">Letters, numbers, underscores</span>
+                        </label>
+                        <div class="auth-input-container">
+                            <input type="text" class="auth-input" id="regUsername" placeholder="e.g. alex_chen24" required oninput="checkCustomUsernameAvailability()" autocomplete="off">
+                            <i class="fa-solid fa-at auth-input-icon"></i>
+                        </div>
+                        <small id="usernameStatusMsg" style="font-size:0.75rem; font-weight:600; margin-top:3px;"></small>
                     </div>
 
                     <!-- Email Address -->
@@ -791,13 +818,55 @@
                         </div>
                     </div>
 
+                    <!-- Date of Birth -->
+                    <div class="auth-form-group">
+                        <label class="auth-label">Date of Birth <span style="font-size:0.75rem; color:#94A3B8; font-weight:normal;">(Optional)</span></label>
+                        <div class="auth-input-container">
+                            <input type="date" class="auth-input" id="regDob" style="color-scheme: dark;">
+                            <i class="fa-solid fa-cake-candles auth-input-icon"></i>
+                        </div>
+                    </div>
+
+                    <!-- Department & Academic Year -->
+                    <div class="form-row">
+                        <div class="auth-form-group">
+                            <label class="auth-label">Department</label>
+                            <select id="regDepartment" class="auth-input" style="padding-left:14px;">
+                                <option value="Computer Science">Computer Science</option>
+                                <option value="Design & Media Arts">Design & Media Arts</option>
+                                <option value="Mechanical Engineering">Mechanical Engineering</option>
+                                <option value="Biomedical Sciences">Biomedical Sciences</option>
+                                <option value="Business & Economics">Business & Economics</option>
+                                <option value="Law & Public Policy">Law & Public Policy</option>
+                                <option value="Humanities">Humanities</option>
+                            </select>
+                        </div>
+                        <div class="auth-form-group">
+                            <label class="auth-label">Academic Year</label>
+                            <select id="regYear" class="auth-input" style="padding-left:14px;">
+                                <option value="1st Year">1st Year (Freshman)</option>
+                                <option value="2nd Year">2nd Year (Sophomore)</option>
+                                <option value="3rd Year">3rd Year (Junior)</option>
+                                <option value="4th Year">4th Year (Senior)</option>
+                                <option value="Graduate / Masters">Graduate</option>
+                                <option value="PhD Candidate">PhD Candidate</option>
+                            </select>
+                        </div>
+                    </div>
+
                     <!-- Password -->
                     <div class="auth-form-group">
-                        <label class="auth-label">Password</label>
+                        <label class="auth-label">Create Password</label>
                         <div class="auth-input-container">
-                            <input type="password" class="auth-input" id="regPassword" placeholder="Minimum 6 characters" required>
+                            <input type="password" class="auth-input" id="regPassword" placeholder="Minimum 6 characters" required oninput="evaluatePasswordStrength(this.value)">
                             <i class="fa-solid fa-lock auth-input-icon"></i>
                             <i class="fa-regular fa-eye password-toggle-btn" id="toggleRegPassword" onclick="togglePasswordVisibility('regPassword', 'toggleRegPassword')"></i>
+                        </div>
+                        <div class="password-strength-wrap">
+                            <div class="strength-bar-track">
+                                <div class="strength-bar-fill" id="strengthBarFill"></div>
+                            </div>
+                            <span class="strength-text" id="strengthBarText">Password strength: Empty</span>
                         </div>
                     </div>
 
@@ -816,7 +885,6 @@
                     <button type="submit" class="btn-auth-primary" id="btnCompleteReg" style="margin-top:10px;">
                         <i class="fa-solid fa-user-plus"></i>
                         <span>Create Account & Sign In</span>
-                    </button>
                     </button>
 
                     <!-- Direct Link to Sign In -->
