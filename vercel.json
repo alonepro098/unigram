@@ -16,6 +16,10 @@
       "dest": "api/index.py"
     },
     {
+      "src": "/uploads/avatars/default.png",
+      "dest": "frontend/uploads/avatars/default.png"
+    },
+    {
       "src": "/uploads/(.*)",
       "dest": "api/index.py"
     },

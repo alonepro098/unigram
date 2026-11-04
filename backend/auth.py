@@ -25,9 +25,23 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     except Exception:
         return False
 
-def create_session_token(user_id: int, days_valid: int = 30) -> str:
+def create_session_token(user_id: int, user_dict: Optional[dict] = None, days_valid: int = 30) -> str:
     expires_at = (datetime.utcnow() + timedelta(days=days_valid)).strftime('%Y-%m-%d %H:%M:%S')
-    payload_dict = {"uid": user_id, "exp": expires_at, "rnd": secrets.token_hex(8)}
+    u_claim = None
+    if user_dict:
+        u_claim = {
+            "id": int(user_id),
+            "username": str(user_dict.get("username", "")),
+            "email": str(user_dict.get("email", "")),
+            "full_name": str(user_dict.get("full_name", "")),
+            "avatar": str(user_dict.get("avatar", "/uploads/avatars/default.png") or "/uploads/avatars/default.png"),
+            "bio": str(user_dict.get("bio", "") or ""),
+            "department": str(user_dict.get("department", "Computer Science") or "Computer Science"),
+            "course": str(user_dict.get("course", "B.Tech") or "B.Tech"),
+            "year": str(user_dict.get("year", "1st Year") or "1st Year"),
+            "role": str(user_dict.get("role", "student") or "student")
+        }
+    payload_dict = {"uid": user_id, "u": u_claim, "exp": expires_at, "rnd": secrets.token_hex(8)}
     payload_bytes = json.dumps(payload_dict).encode('utf-8')
     sig = hmac.new(SECRET_KEY.encode('utf-8'), payload_bytes, hashlib.sha256).hexdigest()
     token = base64.urlsafe_b64encode(payload_bytes).decode('utf-8') + "." + sig
@@ -45,7 +59,7 @@ def create_session_token(user_id: int, days_valid: int = 30) -> str:
 
     return token
 
-def verify_session_token(token: str) -> Optional[int]:
+def verify_session_token(token: str) -> Optional[dict]:
     if not token or "." not in token:
         return None
     try:
@@ -65,7 +79,7 @@ def verify_session_token(token: str) -> Optional[int]:
         exp = datetime.strptime(data["exp"], '%Y-%m-%d %H:%M:%S')
         if datetime.utcnow() > exp:
             return None
-        return int(data["uid"])
+        return data
     except Exception:
         return None
 
@@ -83,7 +97,7 @@ def get_current_user_optional(
     credentials: Optional[HTTPAuthorizationCredentials] = Security(security)
 ) -> Optional[dict]:
     token = None
-    if credentials and credentials.credentials:
+    if credentials and hasattr(credentials, "credentials") and credentials.credentials:
         token = credentials.credentials
     elif "authorization" in request.headers:
         auth_header = request.headers.get("authorization")
@@ -106,13 +120,46 @@ def get_current_user_optional(
         return None
 
     # 1. Try stateless HMAC token verification first (works across Vercel serverless functions)
-    uid = verify_session_token(token)
-    
+    token_data = verify_session_token(token)
+    uid = None
+    u_claim = None
+    if isinstance(token_data, dict):
+        uid = token_data.get("uid")
+        u_claim = token_data.get("u")
+    elif isinstance(token_data, int):
+        uid = token_data
+
     conn = get_db_connection()
     user_row = None
 
     if uid is not None:
         user_row = conn.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
+        
+        # If user row missing in this serverless instance, auto-rehydrate from token claims
+        if not user_row and u_claim:
+            try:
+                conn.execute("""
+                    INSERT OR IGNORE INTO users (id, email, username, full_name, password_hash, student_id, dob, department, course, year, avatar, bio, role)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, (
+                    int(uid),
+                    u_claim.get("email", f"user_{uid}@campus.edu"),
+                    u_claim.get("username", f"user_{uid}"),
+                    u_claim.get("full_name", "Student"),
+                    "",
+                    f"ST-{uid}",
+                    "2003-01-01",
+                    u_claim.get("department", "Computer Science"),
+                    u_claim.get("course", "B.Tech"),
+                    u_claim.get("year", "1st Year"),
+                    u_claim.get("avatar", "/uploads/avatars/default.png"),
+                    u_claim.get("bio", ""),
+                    u_claim.get("role", "student")
+                ))
+                conn.commit()
+                user_row = conn.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
+            except Exception:
+                pass
 
     # 2. Fallback to auth_tokens database table
     if not user_row:
@@ -133,6 +180,9 @@ def get_current_user_optional(
     conn.close()
 
     if not user_row:
+        if u_claim:
+            # Resilient fallback: return validated token claims if DB row is unreachable
+            return dict(u_claim)
         return None
 
     user = dict(user_row)

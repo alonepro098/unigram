@@ -39,16 +39,23 @@ const State = {
         const feedName = document.getElementById('feedUserName');
         const feedAvatar = document.getElementById('feedUserAvatar');
 
+        const defaultAv = '/uploads/avatars/default.png';
+        const setAvatarSafe = (el, src) => {
+            if (!el) return;
+            el.src = src || defaultAv;
+            el.onerror = () => { el.onerror = null; el.src = defaultAv; };
+        };
+
         if (nameEl) nameEl.textContent = u.full_name;
         if (handleEl) handleEl.textContent = `@${u.username}`;
-        if (avatarEl) avatarEl.src = u.avatar || '/uploads/avatars/default.png';
-        if (quickAvatar) quickAvatar.src = u.avatar || '/uploads/avatars/default.png';
-        if (myStoryAvatar) myStoryAvatar.src = u.avatar || '/uploads/avatars/default.png';
-        if (postModalAvatar) postModalAvatar.src = u.avatar || '/uploads/avatars/default.png';
+        setAvatarSafe(avatarEl, u.avatar);
+        setAvatarSafe(quickAvatar, u.avatar);
+        setAvatarSafe(myStoryAvatar, u.avatar);
+        setAvatarSafe(postModalAvatar, u.avatar);
         if (postModalName) postModalName.textContent = u.full_name;
         if (feedHandle) feedHandle.textContent = u.username;
         if (feedName) feedName.textContent = u.full_name;
-        if (feedAvatar) feedAvatar.src = u.avatar || '/uploads/avatars/default.png';
+        setAvatarSafe(feedAvatar, u.avatar);
 
         // Role-based navigation visibility
         const isStaff = ['admin', 'super_admin'].includes(u.role);

@@ -321,14 +321,15 @@ def register(data: RegisterRequest):
 
     conn.commit()
 
-    # Create signed session token
-    token = create_session_token(new_user_id)
+    # Fetch user row and create signed session token with embedded claim
     user_row = conn.execute("SELECT * FROM users WHERE id = ?", (new_user_id,)).fetchone()
     conn.close()
 
     user_dict = dict(user_row)
     del user_dict["password_hash"]
     del user_dict["student_id"]  # Never expose Student ID
+
+    token = create_session_token(new_user_id, user_dict=user_dict)
 
     return {
         "success": True,
@@ -361,10 +362,11 @@ def login(data: LoginRequest):
     if user["is_suspended"]:
         raise HTTPException(status_code=403, detail="Your account is temporarily suspended. Contact campus moderation.")
 
-    token = create_session_token(user["id"])
     user_dict = dict(user)
     del user_dict["password_hash"]
     del user_dict["student_id"]
+
+    token = create_session_token(user["id"], user_dict=user_dict)
 
     return {
         "success": True,
@@ -500,11 +502,55 @@ def serve_upload(folder: str, filename: str):
 
 @app.get("/api/users/profile/{username}")
 def get_user_profile(username: str, current_user: Optional[dict] = Depends(get_current_user_optional)):
+    clean_username = username.strip().lstrip('@').lower()
+    if clean_username == "me" and current_user:
+        clean_username = current_user["username"].lower()
+
     conn = get_db_connection()
-    target_user = conn.execute("SELECT * FROM users WHERE LOWER(username) = ?", (username.lower(),)).fetchone()
+    target_user = conn.execute("SELECT * FROM users WHERE LOWER(username) = ?", (clean_username,)).fetchone()
     
+    # If not found in this serverless container DB, check if it's current_user and rehydrate!
+    if not target_user and current_user and (clean_username == current_user.get("username", "").lower()):
+        try:
+            conn.execute("""
+                INSERT OR IGNORE INTO users (id, email, username, full_name, password_hash, student_id, dob, department, course, year, avatar, bio, role)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                current_user["id"],
+                current_user.get("email", f"{clean_username}@campus.edu"),
+                current_user["username"],
+                current_user.get("full_name", current_user["username"]),
+                "",
+                f"ST-{current_user['id']}",
+                "2003-01-01",
+                current_user.get("department", "Computer Science"),
+                current_user.get("course", "B.Tech"),
+                current_user.get("year", "1st Year"),
+                current_user.get("avatar", "/uploads/avatars/default.png"),
+                current_user.get("bio", ""),
+                current_user.get("role", "student")
+            ))
+            conn.commit()
+            target_user = conn.execute("SELECT * FROM users WHERE LOWER(username) = ?", (clean_username,)).fetchone()
+        except Exception:
+            pass
+
     if not target_user:
         conn.close()
+        # Fallback for current_user if DB is still unavailable
+        if current_user and (clean_username == current_user.get("username", "").lower()):
+            u_dict = dict(current_user)
+            u_dict.pop("password_hash", None)
+            u_dict.pop("student_id", None)
+            return {
+                "user": u_dict,
+                "followers_count": 0,
+                "following_count": 0,
+                "posts_count": 0,
+                "is_following": False,
+                "follow_status": None,
+                "is_self": True
+            }
         raise HTTPException(status_code=404, detail="Student profile not found.")
 
     target_id = target_user["id"]
@@ -741,8 +787,11 @@ def get_posts(
         query += " AND p.id IN (SELECT post_id FROM saved_posts WHERE user_id = ?)"
         params.append(user_id)
     elif tab == "user" and username:
+        clean_u = username.strip().lstrip('@').lower()
+        if clean_u == "me" and current_user:
+            clean_u = current_user.get("username", "").lower()
         query += " AND LOWER(u.username) = ?"
-        params.append(username.lower())
+        params.append(clean_u)
     
     if club_id:
         query += " AND p.club_id = ?"

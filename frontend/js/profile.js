@@ -4,18 +4,50 @@ let viewedProfileUsername = null;
 let viewedProfileData = null;
 
 async function loadUserProfile(username = null) {
-    const targetUsername = username || (State.currentUser ? State.currentUser.username : '');
-    if (!targetUsername) return;
+    const rawTarget = username || (State.currentUser ? State.currentUser.username : '');
+    if (!rawTarget) return;
 
+    const targetUsername = rawTarget.trim().replace(/^@/, '');
     viewedProfileUsername = targetUsername;
 
+    const isSelf = Boolean(State.currentUser && (
+        targetUsername.toLowerCase() === State.currentUser.username.toLowerCase() ||
+        targetUsername.toLowerCase() === 'me'
+    ));
+
+    // Instant optimistic render if user is viewing their own profile
+    if (isSelf && State.currentUser) {
+        renderProfileHeader({
+            user: State.currentUser,
+            is_self: true,
+            posts_count: 0,
+            followers_count: 0,
+            following_count: 0,
+            is_following: false
+        });
+    }
+
     try {
-        const res = await API.get(`/users/profile/${targetUsername}`);
+        const res = await API.get(`/users/profile/${encodeURIComponent(targetUsername)}`);
         viewedProfileData = res;
         renderProfileHeader(res);
         await switchProfileTab(State.activeProfileTab || 'posts');
     } catch (err) {
-        showToast(err.message, 'error');
+        console.warn('Profile fetch warning:', err);
+        // If viewing own profile and error happens (e.g. serverless sync delay), gracefully fallback to local user state
+        if (isSelf && State.currentUser) {
+            renderProfileHeader({
+                user: State.currentUser,
+                is_self: true,
+                posts_count: 0,
+                followers_count: 0,
+                following_count: 0,
+                is_following: false
+            });
+            await switchProfileTab(State.activeProfileTab || 'posts');
+        } else {
+            showToast(err.message || 'Student profile not found.', 'error');
+        }
     }
 }
 
@@ -26,6 +58,10 @@ function renderProfileHeader(data) {
     const avatarEl = document.getElementById('profilePageAvatar');
     if (avatarEl) {
         avatarEl.src = u.avatar || '/uploads/avatars/default.png';
+        avatarEl.onerror = function() {
+            this.onerror = null;
+            this.src = '/uploads/avatars/default.png';
+        };
         if (isSelf) {
             avatarEl.style.cursor = 'pointer';
             avatarEl.title = 'Click to edit profile & photo';
