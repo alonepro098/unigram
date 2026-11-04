@@ -260,12 +260,13 @@ async function checkDomainLive() {
     }
 }
 
-// Submit Full 1-Step Registration
+// Submit Simple Registration (Name, Email, Password)
 async function handleRegisterSubmit(e) {
     e.preventDefault();
     setAuthInlineMsg('regErrorMsg', null);
 
-    const fullName = document.getElementById('regFullName').value.trim();
+    const fullNameInput = document.getElementById('regFullName');
+    const fullName = fullNameInput ? fullNameInput.value.trim() : '';
     if (!fullName) {
         const msg = 'Please enter your full name.';
         showToast(msg, 'error');
@@ -273,15 +274,8 @@ async function handleRegisterSubmit(e) {
         return;
     }
 
-    const username = document.getElementById('regUsername').value.trim().toLowerCase().replace(/^@+/, '').replace(/\s+/g, '_');
-    if (!username || username.length < 3) {
-        const msg = 'Please enter a valid unique username (at least 3 characters).';
-        showToast(msg, 'error');
-        setAuthInlineMsg('regErrorMsg', msg);
-        return;
-    }
-
-    const email = document.getElementById('regEmail').value.trim().toLowerCase();
+    const emailInput = document.getElementById('regEmail');
+    const email = emailInput ? emailInput.value.trim().toLowerCase() : '';
     if (!email || !email.includes('@')) {
         const msg = 'Please enter a valid email address.';
         showToast(msg, 'error');
@@ -289,11 +283,10 @@ async function handleRegisterSubmit(e) {
         return;
     }
 
-    const dobInput = document.getElementById('regDob');
-    const dob = (dobInput && dobInput.value) ? dobInput.value : '2000-01-01';
-
-    const password = document.getElementById('regPassword').value;
-    const confirmPassword = document.getElementById('regConfirmPassword').value;
+    const passwordInput = document.getElementById('regPassword');
+    const confirmInput = document.getElementById('regConfirmPassword');
+    const password = passwordInput ? passwordInput.value : '';
+    const confirmPassword = confirmInput ? confirmInput.value : '';
 
     if (password !== confirmPassword) {
         const msg = 'Passwords do not match.';
@@ -309,47 +302,44 @@ async function handleRegisterSubmit(e) {
         return;
     }
 
+    // Auto-generate clean username from email
+    let baseUsername = email.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '').toLowerCase();
+    if (baseUsername.length < 3) baseUsername = `${baseUsername}_user`;
+    const username = baseUsername.slice(0, 24);
+
     const submitBtn = document.getElementById('btnCompleteReg');
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Creating Your Account...';
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Creating Your Account...';
+    }
 
     try {
-        let avatarUrl = null;
-        if (regAvatarFile) {
-            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Uploading Profile Photo...';
-            try {
-                const uploadRes = await API.uploadFile(regAvatarFile, 'avatars');
-                if (uploadRes && uploadRes.url) {
-                    avatarUrl = uploadRes.url;
-                }
-            } catch (upErr) {
-                console.warn('Avatar upload fallback:', upErr);
-            }
-        }
-
-        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Setting Up UniGram Profile...';
-
         const payload = {
             full_name: fullName,
             username: username,
             email: email,
-            dob: dob,
+            dob: '2000-01-01',
             password: password,
-            department: document.getElementById('regDepartment') ? document.getElementById('regDepartment').value : 'Computer Science',
-            year: document.getElementById('regYear') ? document.getElementById('regYear').value : '1st Year'
+            department: 'Computer Science',
+            year: '1st Year'
         };
 
-        if (avatarUrl) {
-            payload.avatar_url = avatarUrl;
-        }
-
         const res = await API.post('/auth/register', payload);
+
+        // Cache user credentials locally so Vercel container resets never break login
+        try {
+            const cache = JSON.parse(localStorage.getItem('unigram_users_cache') || '{}');
+            cache[email] = { ...payload };
+            if (username) cache[username] = { ...payload };
+            localStorage.setItem('unigram_users_cache', JSON.stringify(cache));
+        } catch (cErr) {}
+
         API.setToken(res.token);
         State.setCurrentUser(res.user);
         closeModal('authModal');
         const modal = document.getElementById('authModal');
         if (modal) modal.style.display = 'none';
-        showToast(`🎉 Welcome to UniGram, @${res.user.username}!`, 'success');
+        showToast(`🎉 Welcome to UniGram, ${res.user.full_name}!`, 'success');
 
         try {
             await bootstrapApp();
@@ -361,8 +351,10 @@ async function handleRegisterSubmit(e) {
         showToast(msg, 'error');
         setAuthInlineMsg('regErrorMsg', msg);
     } finally {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = '<i class="fa-solid fa-user-plus"></i> <span>Create Account & Sign In</span>';
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fa-solid fa-user-plus"></i> <span>Create Account & Sign In</span>';
+        }
     }
 }
 
@@ -371,8 +363,10 @@ async function handleLoginSubmit(e) {
     e.preventDefault();
     setAuthInlineMsg('loginErrorMsg', null);
 
-    const login = document.getElementById('loginInput').value.trim();
-    const password = document.getElementById('loginPassword').value;
+    const loginInput = document.getElementById('loginInput');
+    const passwordInput = document.getElementById('loginPassword');
+    const login = loginInput ? loginInput.value.trim().toLowerCase() : '';
+    const password = passwordInput ? passwordInput.value : '';
 
     if (!login) {
         const msg = 'Please enter your email or username.';
@@ -389,11 +383,41 @@ async function handleLoginSubmit(e) {
     }
 
     const submitBtn = document.getElementById('loginSubmitBtn');
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Authenticating with Campus Directory...';
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Authenticating...';
+    }
 
     try {
-        const res = await API.post('/auth/login', { login, password });
+        let res;
+        try {
+            res = await API.post('/auth/login', { login, password });
+        } catch (serverErr) {
+            // Check if account was created on this browser and needs re-syncing due to Vercel cold start
+            const cache = JSON.parse(localStorage.getItem('unigram_users_cache') || '{}');
+            const cleanKey = login.replace(/^@+/, '');
+            const cachedUser = cache[login] || cache[cleanKey];
+
+            if (cachedUser && (cachedUser.password === password || cachedUser.password === password.trim())) {
+                try {
+                    // Silently restore account on new serverless container
+                    res = await API.post('/auth/register', {
+                        full_name: cachedUser.full_name,
+                        username: cachedUser.username,
+                        email: cachedUser.email,
+                        dob: '2000-01-01',
+                        password: cachedUser.password,
+                        department: 'Computer Science',
+                        year: '1st Year'
+                    });
+                } catch (reErr) {
+                    throw serverErr;
+                }
+            } else {
+                throw serverErr;
+            }
+        }
+
         API.setToken(res.token);
         State.setCurrentUser(res.user);
         closeModal('authModal');
@@ -411,8 +435,10 @@ async function handleLoginSubmit(e) {
         showToast(msg, 'error');
         setAuthInlineMsg('loginErrorMsg', msg);
     } finally {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = '<span>Sign In to UniGram</span> <i class="fa-solid fa-arrow-right"></i>';
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<span>Sign In to UniGram</span> <i class="fa-solid fa-arrow-right"></i>';
+        }
     }
 }
 
