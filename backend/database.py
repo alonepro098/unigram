@@ -21,6 +21,7 @@ UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
 (UPLOADS_DIR / "messages").mkdir(exist_ok=True)
 
 def get_db_connection():
+    need_seed = False
     if not DB_PATH.exists():
         src_db = BASE_DIR / "unigram.db"
         if src_db.exists():
@@ -30,6 +31,7 @@ def get_db_connection():
             conn_empty = sqlite3.connect(DB_PATH)
             conn_empty.close()
             init_db()
+            need_seed = True
 
     conn = sqlite3.connect(DB_PATH, timeout=30.0)
     conn.row_factory = sqlite3.Row
@@ -38,6 +40,21 @@ def get_db_connection():
         conn.execute("PRAGMA journal_mode = WAL;")
     except Exception:
         pass
+
+    try:
+        cnt = conn.execute("SELECT COUNT(*) as c FROM events").fetchone()["c"]
+        if cnt == 0:
+            need_seed = True
+    except Exception:
+        pass
+
+    if need_seed:
+        try:
+            from seed_data import seed
+            seed()
+        except Exception:
+            pass
+
     return conn
 
 def init_db():

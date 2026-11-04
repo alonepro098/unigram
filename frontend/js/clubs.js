@@ -4,9 +4,11 @@ async function loadClubs() {
     const grid = document.getElementById('clubsGridContainer');
     if (!grid) return;
 
+    grid.innerHTML = '<div class="spinner text-center p-4" style="grid-column: 1/-1;"></div>';
+
     try {
         const res = await API.get('/clubs');
-        State.clubs = res.clubs;
+        State.clubs = (res && Array.isArray(res.clubs)) ? res.clubs : [];
 
         if (!State.clubs.length) {
             grid.innerHTML = `

@@ -153,13 +153,32 @@ async function loadTrendingSpotlight() {
 
     try {
         const res = await API.get('/discover/trending');
-        if (res.trending_posts && res.trending_posts.length > 0) {
-            grid.innerHTML = res.trending_posts.map(p => `
-                <div class="explore-grid-item" onclick="navigateToProfileByUsername('${p.username}')">
+        const posts = (res && Array.isArray(res.trending_posts)) ? res.trending_posts : [];
+        if (posts.length > 0) {
+            grid.innerHTML = posts.map(p => `
+                <div class="explore-grid-item" onclick="navigateToProfileByUsername('${escapeHtml(p.username)}')">
                     <img src="${(p.media && p.media.length > 0) ? p.media[0].media_url : 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=600'}" alt="Trending">
                     <div class="explore-item-overlay">
-                        <span><i class="fa-solid fa-heart"></i> ${p.likes_count}</span>
-                        <span><i class="fa-solid fa-comment"></i> ${p.comments_count}</span>
+                        <span><i class="fa-solid fa-heart"></i> ${p.likes_count || 0}</span>
+                        <span><i class="fa-solid fa-comment"></i> ${p.comments_count || 0}</span>
+                    </div>
+                </div>
+            `).join('');
+        } else {
+            const defaultSpotlights = [
+                { img: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=600', title: 'Campus Life', likes: 42, comments: 8, user: 'alex_chen' },
+                { img: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=600', title: 'Memorial Library', likes: 38, comments: 5, user: 'sarah_j' },
+                { img: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=600', title: 'Student Startups', likes: 55, comments: 12, user: 'marcus_v' },
+                { img: 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=600', title: 'Formula Racing', likes: 61, comments: 14, user: 'david_k' },
+                { img: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=600', title: 'Study Sessions', likes: 29, comments: 4, user: 'elena_r' },
+                { img: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=600', title: 'Robotics Lab', likes: 73, comments: 19, user: 'alex_chen' }
+            ];
+            grid.innerHTML = defaultSpotlights.map(s => `
+                <div class="explore-grid-item" onclick="navigateToProfileByUsername('${s.user}')">
+                    <img src="${s.img}" alt="${s.title}">
+                    <div class="explore-item-overlay">
+                        <span><i class="fa-solid fa-heart"></i> ${s.likes}</span>
+                        <span><i class="fa-solid fa-comment"></i> ${s.comments}</span>
                     </div>
                 </div>
             `).join('');

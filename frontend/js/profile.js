@@ -52,8 +52,9 @@ async function loadUserProfile(username = null) {
 }
 
 function renderProfileHeader(data) {
+    if (!data || !data.user) return;
     const u = data.user;
-    const isSelf = data.is_self;
+    const isSelf = Boolean(data.is_self);
 
     const avatarEl = document.getElementById('profilePageAvatar');
     if (avatarEl) {
@@ -73,28 +74,33 @@ function renderProfileHeader(data) {
     }
 
     const fullNameEl = document.getElementById('profileFullName');
-    if (fullNameEl) fullNameEl.textContent = u.full_name;
+    if (fullNameEl) fullNameEl.textContent = u.full_name || u.username || 'Student';
 
     const usernameEl = document.getElementById('profileUsername');
-    if (usernameEl) usernameEl.textContent = `@${u.username}`;
+    if (usernameEl) usernameEl.textContent = `@${u.username || 'user'}`;
 
     const roleEl = document.getElementById('profileRoleBadge');
-    if (roleEl) roleEl.textContent = u.role.toUpperCase().replace('_', ' ');
+    if (roleEl) roleEl.textContent = (u.role || 'student').toUpperCase().replace('_', ' ');
 
     const academicEl = document.getElementById('profileAcademicInfo');
-    if (academicEl) academicEl.textContent = `${u.department} • ${u.year} • ${u.course}`;
+    if (academicEl) {
+        const dept = u.department || 'Campus Community';
+        const yr = u.year || '1st Year';
+        const crs = u.course || '';
+        academicEl.textContent = crs ? `${dept} • ${yr} • ${crs}` : `${dept} • ${yr}`;
+    }
 
     const bioEl = document.getElementById('profileBio');
     if (bioEl) bioEl.textContent = u.bio || '🎓 Member of the campus community. Welcome to my profile!';
 
     const postsCountEl = document.getElementById('profilePostsCount');
-    if (postsCountEl) postsCountEl.textContent = data.posts_count;
+    if (postsCountEl) postsCountEl.textContent = data.posts_count || 0;
 
     const followersCountEl = document.getElementById('profileFollowersCount');
-    if (followersCountEl) followersCountEl.textContent = data.followers_count;
+    if (followersCountEl) followersCountEl.textContent = data.followers_count || 0;
 
     const followingCountEl = document.getElementById('profileFollowingCount');
-    if (followingCountEl) followingCountEl.textContent = data.following_count;
+    if (followingCountEl) followingCountEl.textContent = data.following_count || 0;
 
     // Saved tab only visible to self
     const savedTabBtn = document.getElementById('profileSavedTabBtn');

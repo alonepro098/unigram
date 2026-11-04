@@ -120,13 +120,19 @@ function navigateTo(viewName, param = null) {
     } else if (viewName === 'notifications') {
         loadNotifications();
     } else if (viewName === 'events') {
-        if (typeof switchEventsSubTab === 'function') switchEventsSubTab('events');
-        loadCampusEvents('All');
+        if (typeof switchEventsSubTab === 'function') {
+            switchEventsSubTab('events');
+        } else if (typeof loadCampusEvents === 'function') {
+            loadCampusEvents('All');
+        }
     } else if (viewName === 'clubs') {
-        navigateTo('events');
+        State.activeView = 'events';
+        const targetView = document.getElementById('view-events');
+        if (targetView) targetView.classList.add('active');
         if (typeof switchEventsSubTab === 'function') switchEventsSubTab('clubs');
     } else if (viewName === 'profile') {
-        loadUserProfile(param || (State.currentUser ? State.currentUser.username : null));
+        const target = param || (State.currentUser ? State.currentUser.username : 'me');
+        loadUserProfile(target);
     } else if (viewName === 'moderation') {
         loadModerationReports('pending');
     } else if (viewName === 'admin') {
