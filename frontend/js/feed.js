@@ -68,7 +68,7 @@ function renderPostCardHtml(post) {
             } else {
                 mediaHtml = `
                     <div class="post-media-container">
-                        <img src="${m.media_url}" alt="Campus Media" class="post-media-img" loading="lazy" ondblclick="handlePostDoubleClickLike(${post.id})">
+                        <img src="${m.media_url}" alt="Campus Media" class="post-media-img" loading="eager" ondblclick="handlePostDoubleClickLike(${post.id})">
                     </div>
                 `;
             }
@@ -76,7 +76,7 @@ function renderPostCardHtml(post) {
             // Multi-image Carousel
             mediaHtml = `
                 <div class="post-media-container carousel-wrap" id="carousel_${post.id}">
-                    <img src="${post.media[0].media_url}" id="carousel_img_${post.id}" alt="Post Media" class="post-media-img" ondblclick="handlePostDoubleClickLike(${post.id})">
+                    <img src="${post.media[0].media_url}" id="carousel_img_${post.id}" alt="Post Media" class="post-media-img" loading="eager" ondblclick="handlePostDoubleClickLike(${post.id})">
                     <button class="carousel-arrow prev" onclick="navigateCarousel(${post.id}, -1)"><i class="fa-solid fa-chevron-left"></i></button>
                     <button class="carousel-arrow next" onclick="navigateCarousel(${post.id}, 1)"><i class="fa-solid fa-chevron-right"></i></button>
                     <div class="carousel-indicators" id="carousel_ind_${post.id}">

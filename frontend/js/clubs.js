@@ -24,7 +24,7 @@ async function loadClubs() {
         grid.innerHTML = State.clubs.map(c => `
             <div class="card club-card-full" style="border-radius: var(--radius-lg); overflow: hidden; display: flex; flex-direction: column;">
                 <div style="height: 120px; position: relative; background: #111;">
-                    <img src="${c.banner_url || 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=800'}" alt="${c.name}" style="width: 100%; height: 100%; object-fit: cover;">
+                    <img src="${c.banner_url || 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=800'}" alt="${c.name}" loading="eager" style="width: 100%; height: 100%; object-fit: cover;">
                 </div>
                 <div style="padding: 20px; padding-top: 0; position: relative; flex: 1; display: flex; flex-direction: column;">
                     <div style="display: flex; align-items: flex-end; justify-content: space-between; margin-top: -30px; margin-bottom: 12px;">

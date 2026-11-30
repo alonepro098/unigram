@@ -183,7 +183,7 @@
 
 .app-view {
     display: none;
-    animation: fadeIn 0.25s ease-out;
+    opacity: 1;
 }
 .app-view.active {
     display: block;

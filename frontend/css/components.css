@@ -156,6 +156,7 @@
     position: relative;
     width: 100%;
     background: #000000;
+    min-height: 240px;
     max-height: 580px;
     overflow: hidden;
     display: flex;

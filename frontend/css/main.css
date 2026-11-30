@@ -48,14 +48,20 @@
     padding: 0;
 }
 
-html, body {
-    height: 100%;
+html {
+    min-height: 100%;
+    overflow-x: clip;
+}
+
+body {
+    min-height: 100vh;
     font-family: var(--font-main);
     background-color: var(--bg-main);
     color: var(--text-main);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
+    overflow-x: clip;
+    position: relative;
 }
 
 a {

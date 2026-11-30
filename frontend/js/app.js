@@ -27,7 +27,7 @@ function updateThemeIcons(theme) {
     const isDark = (theme === 'dark');
     const dropdownIcon = document.getElementById('themeDropdownIcon');
     const mobileIcon = document.getElementById('mobileThemeIcon');
-    
+
     if (dropdownIcon) dropdownIcon.className = `fa-solid ${isDark ? 'fa-sun' : 'fa-moon'}`;
     if (mobileIcon) mobileIcon.className = `fa-solid ${isDark ? 'fa-sun' : 'fa-moon'}`;
 }
@@ -139,7 +139,9 @@ function navigateTo(viewName, param = null) {
         loadAdminDashboard();
     }
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
 }
 
 function navigateToProfileByUsername(username) {
@@ -236,7 +238,7 @@ function closeModal(modalId) {
     const modal = document.getElementById(modalId);
     if (modal) {
         modal.style.display = 'none';
-        document.body.style.overflow = 'auto';
+        document.body.style.overflow = '';
     }
 }
 

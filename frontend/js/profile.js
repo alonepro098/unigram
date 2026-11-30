@@ -188,7 +188,7 @@ function renderInstagramPostTile(p) {
             `;
         } else {
             mediaContent = `
-                <img src="${p.media[0].media_url}" alt="Post" class="ig-tile-img" loading="lazy">
+                <img src="${p.media[0].media_url}" alt="Post" class="ig-tile-img" loading="eager">
                 ${isMulti ? '<div class="ig-tile-type-badge"><i class="fa-solid fa-images"></i></div>' : ''}
             `;
         }

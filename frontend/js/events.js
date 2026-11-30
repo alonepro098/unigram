@@ -27,7 +27,7 @@ async function loadCampusEvents(category = 'All') {
         grid.innerHTML = State.events.map(ev => `
             <div class="card event-card-full" style="border-radius: var(--radius-lg); overflow: hidden; display: flex; flex-direction: column;">
                 <div style="position: relative; height: 180px; background: #000;">
-                    <img src="${ev.poster_url || 'https://images.unsplash.com/photo-1511578314322-379afb476865?w=800'}" alt="${escapeHtml(ev.title)}" style="width: 100%; height: 100%; object-fit: cover;">
+                    <img src="${ev.poster_url || 'https://images.unsplash.com/photo-1511578314322-379afb476865?w=800'}" alt="${escapeHtml(ev.title)}" loading="eager" style="width: 100%; height: 100%; object-fit: cover;">
                     <span class="badge badge-verified" style="position: absolute; top: 12px; left: 12px;">${escapeHtml(ev.category)}</span>
                 </div>
                 <div style="padding: 20px; display: flex; flex-direction: column; flex: 1; gap: 8px;">

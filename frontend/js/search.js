@@ -56,7 +56,7 @@ async function performSearch() {
 
     try {
         const res = await API.get(`/search?q=${encodeURIComponent(q)}&filter_type=${currentSearchFilter}`);
-        
+
         let html = '';
 
         // Users Section
@@ -157,7 +157,7 @@ async function loadTrendingSpotlight() {
         if (posts.length > 0) {
             grid.innerHTML = posts.map(p => `
                 <div class="explore-grid-item" onclick="navigateToProfileByUsername('${escapeHtml(p.username)}')">
-                    <img src="${(p.media && p.media.length > 0) ? p.media[0].media_url : 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=600'}" alt="Trending">
+                    <img src="${(p.media && p.media.length > 0) ? p.media[0].media_url : 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=600'}" alt="Trending" loading="eager">
                     <div class="explore-item-overlay">
                         <span><i class="fa-solid fa-heart"></i> ${p.likes_count || 0}</span>
                         <span><i class="fa-solid fa-comment"></i> ${p.comments_count || 0}</span>
@@ -175,7 +175,7 @@ async function loadTrendingSpotlight() {
             ];
             grid.innerHTML = defaultSpotlights.map(s => `
                 <div class="explore-grid-item" onclick="navigateToProfileByUsername('${s.user}')">
-                    <img src="${s.img}" alt="${s.title}">
+                    <img src="${s.img}" alt="${s.title}" loading="eager">
                     <div class="explore-item-overlay">
                         <span><i class="fa-solid fa-heart"></i> ${s.likes}</span>
                         <span><i class="fa-solid fa-comment"></i> ${s.comments}</span>
